@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PEACE ROAD 2027 行動指揮管理系統</title>
+  <title>PEACE ROAD 2027 整合行動系統</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Noto Sans TC + Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
@@ -15,20 +17,19 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    .tap-btn {
-      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+
+    /* 觸控與按壓回饋（支援單手與戴單車手套操作） */
+    .tap-btn, .big-btn {
+      transition: transform 0.1s ease, background-color 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
       touch-action: manipulation;
     }
-    .tap-btn:active {
+    .tap-btn:active, .big-btn:active {
       transform: scale(0.97);
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -36,300 +37,495 @@
     .modal-anim {
       animation: fadeSlideUp 0.18s ease-out forwards;
     }
+
+    /* 騎士導航版：陰雨／傍晚高對比深色儀表模式 */
+    body.dark-cockpit {
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    body.dark-cockpit .cockpit-card {
+      background-color: #131b2e;
+      border-color: #273554;
+      color: #f8fafc;
+    }
+    body.dark-cockpit .cockpit-card-next {
+      background-color: #16233d;
+      border-color: #3b82f6;
+    }
+    body.dark-cockpit .cockpit-card-done {
+      background-color: #0e1726;
+      border-color: #1e3a2f;
+      opacity: 0.72;
+    }
+    body.dark-cockpit .cockpit-sub {
+      color: #94a3b8;
+    }
+    body.dark-cockpit .cockpit-note {
+      background-color: #1c2640;
+      border-color: #2d3c5e;
+      color: #e2e8f0;
+    }
   </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-8">
+<body class="min-h-screen">
 
-  <!-- ==================== TOP COMMAND HEADER ==================== -->
-  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-700">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- Brand & Title -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 6a1 1 0 100-2 1 1 0 000 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 id="app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">PEACE ROAD 2027 行動指揮系統</h1>
-            <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-300 truncate">台中 → 基隆陰陽海｜20人車隊＋2部9人座</p>
-          </div>
+  <!-- ========================================================================= -->
+  <!-- VIEW 1: 雙模式入口首頁（PORTAL）                                            -->
+  <!-- ========================================================================= -->
+  <div id="view-portal" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white flex flex-col justify-between p-4 sm:p-8">
+    <!-- 頂部：專案徽章 ＋ 中／韓語系切換 -->
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 6a1 1 0 100-2 1 1 0 000 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+          </svg>
         </div>
-
-        <!-- Right Controls: Role Lock + Settings + Language -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Role Switch / PIN Button -->
-          <button id="btn-role-toggle" onclick="handleRoleClick()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border shadow-sm">
-            <span id="role-icon">🔒</span>
-            <span id="role-label">騎車唯讀</span>
-          </button>
-
-          <!-- Settings Button (Admin Only) -->
-          <button id="btn-open-settings" onclick="openSettingsModal()" class="hidden tap-btn px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm" title="總控設定中心">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            <span id="lbl-settings" class="hidden sm:inline">設定</span>
-          </button>
-
-          <!-- Language Toggle -->
-          <button id="btn-lang-toggle" onclick="toggleLanguage()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">
-            한국어
-          </button>
-        </div>
-      </div>
-
-      <!-- Day Selector Pills & Quick KPI -->
-      <div class="mt-2.5 pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div id="day-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-        <div class="hidden sm:flex items-center justify-end gap-2 text-xs text-slate-300 shrink-0">
-          <span id="kpi-lead-rider" class="font-semibold">領騎：陳緯倫</span>
-          <span class="text-slate-600">|</span>
-          <span id="kpi-distance" class="font-bold text-amber-300">71.0 km</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sunset / Delay Alert Banner (Dynamic) -->
-    <div id="sunset-banner" class="hidden bg-rose-600 text-white px-4 py-2 text-xs sm:text-sm font-bold text-center shadow-inner">
-      ⚠️ 預估抵達時間逼近 1 月日落 (17:20)！請評估由 2 號保母車協助收容疲累隊員或縮短休息時間。
-    </div>
-  </header>
-
-  <!-- ==================== MAIN WORKSPACE ==================== -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4">
-    <!-- Day Summary & Status KPI Strip -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="day-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold">Day 1</span>
-            <span id="day-date" class="text-xs font-bold text-slate-500">1/5（二）</span>
-            <span id="delay-pill" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">準時行進中</span>
-          </div>
-          <h2 id="day-route-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">台中教會 → 台1線海線 → 苗栗西湖柚子家</h2>
-          <p id="day-meta" class="text-xs text-slate-500 mt-0.5">領騎：陳緯倫｜早餐：台中教會幫忙買</p>
-        </div>
-
-        <!-- Quick Actions (Admin Only: LINE Report + Next Check-in) / Rider Mode Badge -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-center">
-            <div id="lbl-eta-finish" class="text-[10px] font-bold text-slate-500 uppercase">預計抵達終點</div>
-            <div id="kpi-eta-finish" class="text-base sm:text-lg font-black text-slate-900 leading-tight">14:40</div>
-          </div>
-
-          <button id="btn-copy-line-report" onclick="copyLineReport()" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
-            <span>📋</span>
-            <span id="lbl-copy-report">複製 LINE 戰報</span>
-          </button>
-
-          <button id="btn-quick-checkin" onclick="openNextCheckIn()" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span id="lbl-quick-checkin">下一站打卡</span>
-          </button>
-
-          <div id="rider-readonly-notice" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 flex items-center gap-1.5">
-            <span>👁️</span>
-            <span id="lbl-rider-notice">騎車唯讀模式（僅供檢視與導航）</span>
-          </div>
+          <div class="text-[11px] font-extrabold tracking-widest text-emerald-400 uppercase">2027.01.05 – 01.09</div>
+          <div id="p-brand" class="text-sm sm:text-base font-black tracking-tight">PEACE ROAD 2027</div>
         </div>
       </div>
-    </section>
 
-    <!-- 2-Column Unified Command Grid (Desktop) / Tabbed Panels (Mobile) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-      <!-- LEFT COLUMN (7/12): TIMELINE & CHECK-INS -->
-      <section id="panel-timeline" class="lg:col-span-7 space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h3 id="hdr-timeline" class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
-            <span>📍</span>
-            <span>今日行程時間軸與站點管理</span>
-          </h3>
-          <span id="progress-counter" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">0 / 7 站</span>
-        </div>
-        <div id="timeline-list" class="space-y-3"></div>
-      </section>
-
-      <!-- RIGHT COLUMN (5/12): VANS + INCIDENTS & CONTACTS -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- MODULE C: TWO 9-SEATER VANS DISPATCH -->
-        <section id="panel-vans" class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h3 id="hdr-vans" class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
-              <span>🚐</span>
-              <span>雙車調度與一鍵導航（2部9人座）</span>
-            </h3>
-          </div>
-
-          <!-- Van 1 Card -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  <h4 id="van1-title" class="text-sm font-extrabold text-slate-900">1號 前導支援車（9人座）</h4>
-                </div>
-                <p id="van1-role" class="text-xs text-slate-500 mt-0.5">任務：提前抵達搶停車位、備妥補給物資</p>
-              </div>
-              <span id="van1-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800 shrink-0">移動中</span>
-            </div>
-
-            <div class="mt-3 space-y-2.5">
-              <div>
-                <label id="lbl-van1-target" class="block text-[11px] font-bold text-slate-500 mb-1">目標會合站點</label>
-                <div class="flex gap-2">
-                  <select id="van1-stop-select" onchange="updateVanStop('van1', this.value)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-                  <button onclick="navigateVan('van1')" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="lbl-nav-short">導航</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Admin Only Status Buttons -->
-              <div id="van1-admin-controls" class="hidden grid grid-cols-3 gap-1.5 pt-1">
-                <button onclick="setVanStatus('van1', 'moving')" class="van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="moving">移動中</button>
-                <button onclick="setVanStatus('van1', 'arrived')" class="van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="arrived">已抵達佔位</button>
-                <button onclick="setVanStatus('van1', 'ready')" class="van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="ready">補給就緒</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Van 2 Card (2號 保母車) -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                  <h4 id="van2-title" class="text-sm font-extrabold text-slate-900">2號 保母車（9人座）</h4>
-                </div>
-                <p id="van2-role" class="text-xs text-slate-500 mt-0.5">任務：緊跟車隊後方、收容體力不支學生與故障車</p>
-              </div>
-              <span id="van2-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-800 shrink-0">押後跟隨</span>
-            </div>
-
-            <div class="mt-3 space-y-2.5">
-              <div>
-                <label id="lbl-van2-target" class="block text-[11px] font-bold text-slate-500 mb-1">目標會合站點</label>
-                <div class="flex gap-2">
-                  <select id="van2-stop-select" onchange="updateVanStop('van2', this.value)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
-                  <button onclick="navigateVan('van2')" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="lbl-nav-short">導航</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Pickup Counters (Riders + Broken Bikes) -->
-              <div class="grid grid-cols-2 gap-2 pt-1">
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between">
-                  <div>
-                    <div id="lbl-van2-riders" class="text-[11px] font-bold text-amber-900">車上收容學生</div>
-                    <div class="text-lg font-black text-amber-700"><span id="van2-riders-count">0</span> <span class="text-xs font-bold lbl-unit-person">人</span></div>
-                  </div>
-                  <div class="van2-counter-btns hidden flex items-center gap-1">
-                    <button onclick="adjustVan2Counter('riders', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-800 font-black text-sm">-</button>
-                    <button onclick="adjustVan2Counter('riders', 1)" class="tap-btn w-7 h-7 rounded-lg bg-amber-600 text-white font-black text-sm">+</button>
-                  </div>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
-                  <div>
-                    <div id="lbl-van2-bikes" class="text-[11px] font-bold text-slate-700">載運故障單車</div>
-                    <div class="text-lg font-black text-slate-800"><span id="van2-bikes-count">0</span> <span class="text-xs font-bold lbl-unit-bike">台</span></div>
-                  </div>
-                  <div class="van2-counter-btns hidden flex items-center gap-1">
-                    <button onclick="adjustVan2Counter('bikes', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-black text-sm">-</button>
-                    <button onclick="adjustVan2Counter('bikes', 1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-black text-sm">+</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Admin Only Status Buttons -->
-              <div id="van2-admin-controls" class="hidden grid grid-cols-3 gap-1.5 pt-1">
-                <button onclick="setVanStatus('van2', 'following')" class="van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="following">押後跟隨</button>
-                <button onclick="setVanStatus('van2', 'pickup')" class="van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="pickup">路邊收容中</button>
-                <button onclick="setVanStatus('van2', 'arrived')" class="van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="arrived">已抵會合點</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- MODULE D: INCIDENTS & EMERGENCY CONTACTS -->
-        <section id="panel-incidents" class="space-y-4">
-          <!-- Incidents Card -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h3 id="hdr-incidents" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                <span>🚨</span>
-                <span>突發狀況紀錄</span>
-              </h3>
-              <!-- Hidden in Rider Read-Only Mode -->
-              <button id="btn-report-incident" onclick="openIncidentModal()" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm">
-                <span>＋</span>
-                <span id="lbl-report-inc">通報突發狀況</span>
-              </button>
-            </div>
-            <div id="incident-list" class="space-y-2"></div>
-          </div>
-
-          <!-- Emergency Contacts Card -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h3 id="hdr-contacts" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                <span>📞</span>
-                <span>緊急聯絡簿（一鍵撥號）</span>
-              </h3>
-            </div>
-            <div id="contacts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
-          </div>
-        </section>
-
-      </div>
-    </div>
-  </main>
-
-  <!-- ==================== MOBILE BOTTOM NAV (PORTRAIT SINGLE-HAND) ==================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-    <div class="grid grid-cols-3 h-16">
-      <button onclick="switchMobileTab('timeline')" id="mob-tab-timeline" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-extrabold text-xs">
-        <span class="text-lg">📍</span>
-        <span id="mob-lbl-timeline">進度時間軸</span>
-      </button>
-      <button onclick="switchMobileTab('vans')" id="mob-tab-vans" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-xs">
-        <span class="text-lg">🚐</span>
-        <span id="mob-lbl-vans">雙車與導航</span>
-      </button>
-      <button onclick="switchMobileTab('incidents')" id="mob-tab-incidents" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-xs relative">
-        <span class="text-lg">🚨</span>
-        <span id="mob-lbl-incidents">狀況與急救</span>
-        <span id="mob-inc-badge" class="hidden absolute top-1.5 right-6 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">0</span>
+      <button onclick="toggleLanguage()" id="p-btn-lang" class="big-btn px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-black text-amber-300 shadow">
+        한국어
       </button>
     </div>
-  </nav>
 
-  <!-- ==================== MODAL 1: PIN UNLOCK (ADMIN AUTH) ==================== -->
-  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="pin-modal-title" class="text-base font-extrabold text-slate-900">🔐 解鎖總控權限</h3>
-        <button onclick="closeModal('modal-pin')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+    <!-- 中央：主標題 ＋ 兩顆超大模式選擇按鈕 -->
+    <div class="max-w-4xl w-full mx-auto my-8 space-y-6 sm:space-y-8">
+      <div class="text-center space-y-2">
+        <span id="p-badge" class="inline-block px-3.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-200 text-xs sm:text-sm font-extrabold">
+          台中教會 → 基隆陰陽海｜5天 295 km｜20人車隊＋2部9人座
+        </span>
+        <h1 id="p-title" class="text-2xl sm:text-4xl font-black tracking-tight">請選擇您的操作模式</h1>
+        <p id="p-subtitle" class="text-sm sm:text-base text-slate-300 font-medium">
+          騎士請點左側進入手機車架導航版；總控請點右側進入筆電指揮管理系統
+        </p>
       </div>
-      <p id="pin-modal-desc" class="text-xs text-slate-600">請輸入 4 位數總控密碼以開啟編輯、打卡、註記與設定功能（預設密碼：<b>2027</b>）。</p>
-      <input id="pin-input" type="password" inputmode="numeric" maxlength="8" class="w-full text-center tracking-[0.5em] text-xl font-black rounded-xl border border-slate-300 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
-      <p id="pin-error" class="hidden text-xs font-bold text-rose-600 text-center">密碼錯誤，請重新輸入</p>
-      <button onclick="verifyPin()" id="pin-btn-submit" class="tap-btn w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">確認解鎖</button>
+
+      <!-- 兩顆超大切換按鈕 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <!-- 大按鈕 1：騎士專用導航版（手機版） -->
+        <button onclick="enterView('rider')" class="big-btn group text-left rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 p-6 sm:p-8 shadow-2xl border-2 border-emerald-300/80 flex flex-col justify-between min-h-[230px] sm:min-h-[270px]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-slate-950/15 flex items-center justify-center text-4xl shadow-inner">
+              🚴
+            </div>
+            <span id="p-rider-tag" class="px-3 py-1 rounded-full bg-slate-950/20 text-slate-950 text-xs font-black">
+              📱 手機車架專用
+            </span>
+          </div>
+
+          <div class="mt-5 space-y-2">
+            <h2 id="p-rider-title" class="text-2xl sm:text-3xl font-black tracking-tight">騎士專用導航版</h2>
+            <p id="p-rider-desc" class="text-sm sm:text-base font-bold text-slate-900/90 leading-relaxed">
+              Day 1～Day 5 超大按鈕一鍵切換、單站與全程 Google Maps 導航、日光／深色高對比與一鍵呼叫 2 號保母車。
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-950/15 flex items-center justify-between font-black text-base">
+            <span id="p-rider-cta">立即進入導航畫面</span>
+            <span class="text-2xl transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </button>
+
+        <!-- 大按鈕 2：行動指揮系統（總控筆電版） -->
+        <button onclick="enterView('command')" class="big-btn group text-left rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white p-6 sm:p-8 shadow-2xl border-2 border-blue-400/70 flex flex-col justify-between min-h-[230px] sm:min-h-[270px]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center text-4xl shadow-inner">
+              💻
+            </div>
+            <span id="p-cmd-tag" class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-black">
+              🖥️ 總控筆電管理
+            </span>
+          </div>
+
+          <div class="mt-5 space-y-2">
+            <h2 id="p-cmd-title" class="text-2xl sm:text-3xl font-black tracking-tight">行動指揮系統</h2>
+            <p id="p-cmd-desc" class="text-sm sm:text-base font-bold text-blue-100 leading-relaxed">
+              總控 PIN 碼權限管理、打卡動態重算 ETA 與日落預警、雙車調度、站點現場註記、設定中心與一鍵複製 LINE 導航／戰報。
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between font-black text-base">
+            <span id="p-cmd-cta">進入總控指揮戰情室</span>
+            <span class="text-2xl transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部提示 -->
+    <div class="max-w-4xl w-full mx-auto text-center text-xs text-slate-400 font-medium">
+      <p id="p-footer">💡 兩大模式共用相同行程資料與中／韓雙語設定；進入後可隨時點擊左上角「🏠」返回切換模式。</p>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: STOP CHECK-IN ==================== -->
+  <!-- ========================================================================= -->
+  <!-- VIEW 2: 騎士專用導航版（手機車架超大按鈕模式）                              -->
+  <!-- ========================================================================= -->
+  <div id="view-rider" class="hidden min-h-screen pb-10 select-none">
+    <!-- 頂部固定導航列（含 Home + 工具鍵 + D1~D5 五格超大按鈕） -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-xl border-b-2 border-slate-700">
+      <div class="max-w-xl mx-auto px-3 pt-2.5 pb-3">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <!-- 返回首頁切換模式 -->
+            <button onclick="enterView('portal')" class="big-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg flex items-center justify-center shrink-0" title="返回模式選擇">
+              🏠
+            </button>
+            <div class="min-w-0">
+              <h1 id="r-title" class="text-sm sm:text-base font-black tracking-tight truncate">PEACE ROAD 騎士導航</h1>
+              <p id="r-sub" class="text-[11px] font-bold text-emerald-300 truncate">台中 → 基隆陰陽海｜車架專用</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleRiderTheme()" id="r-btn-theme" class="big-btn w-10 h-10 rounded-xl bg-slate-800 border border-slate-600 text-lg flex items-center justify-center" title="切換日光/深色模式">
+              ☀️
+            </button>
+            <button onclick="toggleLanguage()" id="r-btn-lang" class="big-btn h-10 px-3 rounded-xl bg-slate-800 border border-slate-600 text-xs font-black text-amber-300">
+              한국어
+            </button>
+            <button onclick="openSosModal()" class="big-btn h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center gap-1 shadow">
+              <span>📞</span>
+              <span id="r-sos-btn">求救</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Day 1 ~ Day 5 超大五格切換按鈕 -->
+        <div id="r-day-grid" class="grid grid-cols-5 gap-1.5"></div>
+      </div>
+    </header>
+
+    <!-- 騎士版主內容（單欄車架高對比版面） -->
+    <main class="max-w-xl mx-auto px-3 pt-3.5 space-y-3.5">
+      <section class="cockpit-card bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="r-day-pill" class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-black">Day 1</span>
+              <span id="r-day-date" class="text-sm font-extrabold cockpit-sub text-slate-600">1/5（二）</span>
+            </div>
+            <h2 id="r-day-title" class="text-lg sm:text-xl font-black mt-1 leading-snug">台中教會 → 苗栗西湖柚子家</h2>
+            <p id="r-day-meta" class="text-xs sm:text-sm font-bold cockpit-sub text-slate-500 mt-1">領騎：陳緯倫｜總里程 71.0 km</p>
+          </div>
+          <div class="text-right shrink-0 bg-blue-50 border border-blue-200 rounded-xl px-3 py-1.5">
+            <div id="r-progress-lbl" class="text-[10px] font-extrabold text-blue-700">今日進度</div>
+            <div id="r-day-progress" class="text-lg font-black text-blue-900 leading-tight">0 / 7</div>
+          </div>
+        </div>
+
+        <a id="r-btn-full-route" href="#" target="_blank" rel="noopener noreferrer" class="big-btn mt-3.5 w-full py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-base font-black flex items-center justify-center gap-2 shadow-md">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+          </svg>
+          <span id="r-full-route-lbl">一鍵開啟本日全程導航 (Google Maps)</span>
+        </a>
+      </section>
+
+      <!-- 各站點超大導航卡片清單 -->
+      <section id="r-stops-container" class="space-y-3.5"></section>
+
+      <!-- 重設今日已到達紀錄 -->
+      <div class="pt-2 text-center">
+        <button id="r-btn-reset-day" onclick="handleRiderResetDay()" class="big-btn px-4 py-2.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-extrabold">
+          ↺ 清除本日「已到達」勾選紀錄
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 3: 行動指揮管理系統（總控筆電戰情室）                                  -->
+  <!-- ========================================================================= -->
+  <div id="view-command" class="hidden min-h-screen bg-slate-100 text-slate-900 pb-24 lg:pb-8">
+    <!-- TOP COMMAND HEADER -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Home + Brand & Title -->
+          <div class="flex items-center gap-2 min-w-0">
+            <button onclick="enterView('portal')" class="tap-btn w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-base flex items-center justify-center shrink-0" title="返回模式選擇">
+              🏠
+            </button>
+            <div class="min-w-0">
+              <h1 id="c-app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">PEACE ROAD 2027 行動指揮系統</h1>
+              <p id="c-app-subtitle" class="text-[11px] sm:text-xs text-slate-300 truncate">台中 → 基隆陰陽海｜20人車隊＋2部9人座</p>
+            </div>
+          </div>
+
+          <!-- Right Controls: Role Lock + Settings + Language -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="c-btn-role-toggle" onclick="handleRoleClick()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border shadow-sm">
+              <span id="c-role-icon">🔒</span>
+              <span id="c-role-label">騎車唯讀</span>
+            </button>
+
+            <button id="c-btn-open-settings" onclick="openSettingsModal()" class="hidden tap-btn px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm" title="總控設定中心">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <span id="c-lbl-settings" class="hidden sm:inline">設定</span>
+            </button>
+
+            <button id="c-btn-lang-toggle" onclick="toggleLanguage()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">
+              한국어
+            </button>
+          </div>
+        </div>
+
+        <!-- Day Selector Pills & Quick KPI -->
+        <div class="mt-2.5 pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div id="c-day-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="hidden sm:flex items-center justify-end gap-2 text-xs text-slate-300 shrink-0">
+            <span id="c-kpi-lead-rider" class="font-semibold">領騎：陳緯倫</span>
+            <span class="text-slate-600">|</span>
+            <span id="c-kpi-distance" class="font-bold text-amber-300">71.0 km</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sunset / Delay Alert Banner -->
+      <div id="c-sunset-banner" class="hidden bg-rose-600 text-white px-4 py-2 text-xs sm:text-sm font-bold text-center shadow-inner">
+        ⚠️ 預估抵達時間逼近 1 月日落 (17:20)！請評估由 2 號保母車協助收容疲累隊員或縮短休息時間。
+      </div>
+    </header>
+
+    <!-- MAIN COMMAND WORKSPACE -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4">
+      <!-- Day Summary Card -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="c-day-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold">Day 1</span>
+              <span id="c-day-date" class="text-xs font-bold text-slate-500">1/5（二）</span>
+              <span id="c-delay-pill" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">準時行進中</span>
+            </div>
+            <h2 id="c-day-route-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">台中教會 → 台1線海線 → 苗栗西湖柚子家</h2>
+            <p id="c-day-meta" class="text-xs text-slate-500 mt-0.5">領騎：陳緯倫｜早餐：台中教會幫忙買</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-center">
+              <div id="c-lbl-eta-finish" class="text-[10px] font-bold text-slate-500 uppercase">預計抵達終點</div>
+              <div id="c-kpi-eta-finish" class="text-base sm:text-lg font-black text-slate-900 leading-tight">14:40</div>
+            </div>
+
+            <button id="c-btn-copy-line-report" onclick="copyLineReport()" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
+              <span>📋</span>
+              <span id="c-lbl-copy-report">複製 LINE 戰報</span>
+            </button>
+
+            <button id="c-btn-quick-checkin" onclick="openNextCheckIn()" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="c-lbl-quick-checkin">下一站打卡</span>
+            </button>
+
+            <div id="c-rider-readonly-notice" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 flex items-center gap-1.5">
+              <span>👁️</span>
+              <span id="c-lbl-rider-notice">騎車唯讀模式（點右上角鎖頭解鎖總控）</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-Column Command Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT (7/12): TIMELINE -->
+        <section id="c-panel-timeline" class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 id="c-hdr-timeline" class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
+              <span>📍</span><span>今日行程時間軸與站點管理</span>
+            </h3>
+            <span id="c-progress-counter" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">0 / 7 站</span>
+          </div>
+          <div id="c-timeline-list" class="space-y-3"></div>
+        </section>
+
+        <!-- RIGHT (5/12): VANS + INCIDENTS & CONTACTS -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- MODULE C: TWO 9-SEATER VANS -->
+          <section id="c-panel-vans" class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 id="c-hdr-vans" class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
+                <span>🚐</span><span>雙車調度與一鍵導航（2部9人座）</span>
+              </h3>
+            </div>
+
+            <!-- Van 1 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h4 id="c-van1-title" class="text-sm font-extrabold text-slate-900">1號 前導支援車（9人座）</h4>
+                  </div>
+                  <p id="c-van1-role" class="text-xs text-slate-500 mt-0.5">任務：提前抵達搶停車位、備妥補給物資</p>
+                </div>
+                <span id="c-van1-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800 shrink-0">移動中</span>
+              </div>
+
+              <div class="mt-3 space-y-2.5">
+                <div>
+                  <label id="c-lbl-van1-target" class="block text-[11px] font-bold text-slate-500 mb-1">目標會合站點</label>
+                  <div class="flex gap-2">
+                    <select id="c-van1-stop-select" onchange="updateVanStop('van1', this.value)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800"></select>
+                    <button onclick="navigateVan('van1')" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                      <span class="c-lbl-nav-short">導航</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="c-van1-admin-controls" class="hidden grid grid-cols-3 gap-1.5 pt-1">
+                  <button onclick="setVanStatus('van1', 'moving')" class="c-van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="moving">移動中</button>
+                  <button onclick="setVanStatus('van1', 'arrived')" class="c-van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="arrived">已抵達佔位</button>
+                  <button onclick="setVanStatus('van1', 'ready')" class="c-van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="ready">補給就緒</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Van 2 (2號 保母車) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <h4 id="c-van2-title" class="text-sm font-extrabold text-slate-900">2號 保母車（9人座）</h4>
+                  </div>
+                  <p id="c-van2-role" class="text-xs text-slate-500 mt-0.5">任務：緊跟車隊後方、收容體力不支學生與故障車</p>
+                </div>
+                <span id="c-van2-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-800 shrink-0">押後跟隨</span>
+              </div>
+
+              <div class="mt-3 space-y-2.5">
+                <div>
+                  <label id="c-lbl-van2-target" class="block text-[11px] font-bold text-slate-500 mb-1">目標會合站點</label>
+                  <div class="flex gap-2">
+                    <select id="c-van2-stop-select" onchange="updateVanStop('van2', this.value)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800"></select>
+                    <button onclick="navigateVan('van2')" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                      <span class="c-lbl-nav-short">導航</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between">
+                    <div>
+                      <div id="c-lbl-van2-riders" class="text-[11px] font-bold text-amber-900">車上收容學生</div>
+                      <div class="text-lg font-black text-amber-700"><span id="c-van2-riders-count">0</span> <span class="text-xs font-bold c-lbl-unit-person">人</span></div>
+                    </div>
+                    <div class="c-van2-counter-btns hidden flex items-center gap-1">
+                      <button onclick="adjustVan2Counter('riders', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-800 font-black text-sm">-</button>
+                      <button onclick="adjustVan2Counter('riders', 1)" class="tap-btn w-7 h-7 rounded-lg bg-amber-600 text-white font-black text-sm">+</button>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+                    <div>
+                      <div id="c-lbl-van2-bikes" class="text-[11px] font-bold text-slate-700">載運故障單車</div>
+                      <div class="text-lg font-black text-slate-800"><span id="c-van2-bikes-count">0</span> <span class="text-xs font-bold c-lbl-unit-bike">台</span></div>
+                    </div>
+                    <div class="c-van2-counter-btns hidden flex items-center gap-1">
+                      <button onclick="adjustVan2Counter('bikes', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-black text-sm">-</button>
+                      <button onclick="adjustVan2Counter('bikes', 1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-black text-sm">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="c-van2-admin-controls" class="hidden grid grid-cols-3 gap-1.5 pt-1">
+                  <button onclick="setVanStatus('van2', 'following')" class="c-van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="following">押後跟隨</button>
+                  <button onclick="setVanStatus('van2', 'pickup')" class="c-van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="pickup">路邊收容中</button>
+                  <button onclick="setVanStatus('van2', 'arrived')" class="c-van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border" data-st="arrived">已抵會合點</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MODULE D: INCIDENTS & CONTACTS -->
+          <section id="c-panel-incidents" class="space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 id="c-hdr-incidents" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <span>🚨</span><span>突發狀況紀錄</span>
+                </h3>
+                <button id="c-btn-report-incident" onclick="openIncidentModal()" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm">
+                  <span>＋</span><span id="c-lbl-report-inc">通報突發狀況</span>
+                </button>
+              </div>
+              <div id="c-incident-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 id="c-hdr-contacts" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <span>📞</span><span>緊急聯絡簿（一鍵撥號）</span>
+                </h3>
+              </div>
+              <div id="c-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV (COMMAND VIEW ONLY) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-3 h-16">
+        <button onclick="switchMobileTab('timeline')" id="c-mob-tab-timeline" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-extrabold text-xs">
+          <span class="text-lg">📍</span><span id="c-mob-lbl-timeline">進度時間軸</span>
+        </button>
+        <button onclick="switchMobileTab('vans')" id="c-mob-tab-vans" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-xs">
+          <span class="text-lg">🚐</span><span id="c-mob-lbl-vans">雙車與導航</span>
+        </button>
+        <button onclick="switchMobileTab('incidents')" id="c-mob-tab-incidents" class="tap-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-xs relative">
+          <span class="text-lg">🚨</span><span id="c-mob-lbl-incidents">狀況與急救</span>
+          <span id="c-mob-inc-badge" class="hidden absolute top-1.5 right-6 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SHARED MODALS                                                             -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL: RIDER SOS -->
+  <div id="modal-sos" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="modal-anim bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="r-sos-title" class="text-lg font-black text-rose-700">📞 緊急聯絡與支援車撥號</h3>
+        <button onclick="closeModal('modal-sos')" class="big-btn w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-lg">✕</button>
+      </div>
+      <p id="r-sos-desc" class="text-xs font-bold text-slate-500">若遇爆胎、體力不支或迷路，請先停靠路邊安全處再點擊撥打：</p>
+      <div id="r-sos-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN PIN UNLOCK -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-anim bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">🔐 解鎖總控權限</h3>
+        <button onclick="closeModal('modal-pin')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">請輸入 4 位數總控密碼以開啟編輯、打卡、註記與設定功能（預設密碼：<b>2027</b>）。</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="8" class="w-full text-center tracking-[0.5em] text-xl font-black rounded-xl border border-slate-300 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <p id="pin-error" class="hidden text-xs font-bold text-rose-600 text-center">密碼錯誤，請重新輸入</p>
+      <button onclick="verifyPin()" class="tap-btn w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">確認解鎖</button>
+    </div>
+  </div>
+
+  <!-- MODAL: STOP CHECK-IN -->
   <div id="modal-checkin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+    <div class="modal-anim bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <span id="ci-stop-type" class="text-[11px] font-extrabold text-blue-600 uppercase">休息點 1</span>
@@ -339,33 +535,32 @@
       </div>
 
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between text-xs">
-        <span id="ci-lbl-planned" class="font-bold text-slate-500">原訂抵達時間</span>
+        <span class="font-bold text-slate-500">原訂抵達時間</span>
         <span id="ci-planned-time" class="font-black text-slate-800 text-sm">08:05</span>
       </div>
 
       <div>
-        <label id="ci-lbl-actual" class="block text-xs font-bold text-slate-600 mb-1.5">實際抵達時間（將自動推算後續站點 ETA）</label>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">實際抵達時間（將自動推算後續站點 ETA）</label>
         <input id="ci-time-input" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
-      <!-- Quick Simulation / Real-time Buttons -->
       <div class="grid grid-cols-4 gap-1.5">
-        <button onclick="setCheckInNow()" id="ci-btn-now" class="tap-btn py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold">現在時間</button>
-        <button onclick="setCheckInOffset(0)" id="ci-btn-ontime" class="tap-btn py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">準時</button>
+        <button onclick="setCheckInNow()" class="tap-btn py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold">現在時間</button>
+        <button onclick="setCheckInOffset(0)" class="tap-btn py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">準時</button>
         <button onclick="setCheckInOffset(15)" class="tap-btn py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold">+15分</button>
         <button onclick="setCheckInOffset(30)" class="tap-btn py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold">+30分</button>
       </div>
 
       <div class="flex gap-2 pt-1">
-        <button onclick="clearStopCheckIn()" id="ci-btn-clear" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold">清除打卡</button>
-        <button onclick="saveStopCheckIn()" id="ci-btn-save" class="tap-btn flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">儲存並重算時程</button>
+        <button onclick="clearStopCheckIn()" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold">清除打卡</button>
+        <button onclick="saveStopCheckIn()" class="tap-btn flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">儲存並重算時程</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: STOP FIELD NOTE ==================== -->
+  <!-- MODAL: STOP FIELD NOTE -->
   <div id="modal-note" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+    <div class="modal-anim bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <span class="text-[11px] font-extrabold text-amber-600">📌 總控現場註記</span>
@@ -375,25 +570,25 @@
       </div>
 
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-        <div id="note-lbl-fixed" class="text-[11px] font-bold text-slate-400 mb-0.5">原訂固定路線／補給說明：</div>
+        <div class="text-[11px] font-bold text-slate-400 mb-0.5">原訂固定路線／補給說明：</div>
         <div id="note-fixed-text" class="text-xs text-slate-700 leading-relaxed"></div>
       </div>
 
       <div>
-        <label id="note-lbl-input" class="block text-xs font-bold text-amber-800 mb-1.5">新增或編輯現場註記（將以黃色便利貼顯示給全體車隊）</label>
+        <label class="block text-xs font-bold text-amber-800 mb-1.5">新增或編輯現場註記（將同步顯示於指揮系統與騎士導航版）</label>
         <textarea id="note-textarea" rows="3" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="例：今日海風強，集合改停超商右側騎樓躲風，熱薑茶已備妥！"></textarea>
       </div>
 
       <div class="flex gap-2">
-        <button onclick="clearStopNote()" id="note-btn-clear" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold">清除註記</button>
-        <button onclick="saveStopNote()" id="note-btn-save" class="tap-btn flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold shadow">儲存現場註記</button>
+        <button onclick="clearStopNote()" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold">清除註記</button>
+        <button onclick="saveStopNote()" class="tap-btn flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold shadow">儲存現場註記</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: REPORT INCIDENT ==================== -->
+  <!-- MODAL: REPORT INCIDENT -->
   <div id="modal-incident" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+    <div class="modal-anim bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="inc-modal-title" class="text-base font-extrabold text-rose-700">🚨 通報突發狀況</h3>
         <button onclick="closeModal('modal-incident')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
@@ -418,16 +613,14 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 5: ADMIN SETTINGS CENTER ==================== -->
+  <!-- MODAL: ADMIN SETTINGS CENTER -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="modal-anim bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-      <!-- Header -->
+    <div class="modal-anim bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
-        <h3 id="set-modal-title" class="text-base font-extrabold">⚙️ 總控設定中心</h3>
+        <h3 class="text-base font-extrabold">⚙️ 總控設定中心</h3>
         <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
-      <!-- 4 Settings Tabs -->
       <div class="flex border-b border-slate-200 bg-slate-50 overflow-x-auto no-scrollbar shrink-0">
         <button onclick="switchSettingsTab('days')" id="set-tab-days" class="set-tab-btn px-4 py-3 text-xs font-extrabold border-b-2 border-blue-600 text-blue-700 whitespace-nowrap">1. 每日行程與領騎</button>
         <button onclick="switchSettingsTab('stops')" id="set-tab-stops" class="set-tab-btn px-4 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 whitespace-nowrap">2. 站點時程與說明</button>
@@ -435,36 +628,70 @@
         <button onclick="switchSettingsTab('system')" id="set-tab-system" class="set-tab-btn px-4 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 whitespace-nowrap">4. 密碼與資料備份</button>
       </div>
 
-      <!-- Tab Body -->
       <div id="settings-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4"></div>
 
-      <!-- Footer -->
       <div class="border-t border-slate-200 px-5 py-3 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
-        <button onclick="closeModal('modal-settings')" id="set-btn-close" class="tap-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">完成關閉</button>
+        <button onclick="closeModal('modal-settings')" class="tap-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">完成關閉</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold max-w-[90vw] text-center"></div>
+  <!-- SHARED TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-extrabold border border-slate-700 max-w-[90vw] text-center"></div>
 
-  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <!-- ========================================================================= -->
+  <!-- UNIFIED APPLICATION SCRIPT                                                -->
+  <!-- ========================================================================= -->
   <script>
     // =========================================================================
-    // 1. I18N DICTIONARY (ZH / KR)
+    // 1. UNIFIED I18N DICTIONARY (PORTAL + RIDER + COMMAND)
     // =========================================================================
     const I18N = {
       zh: {
-        appTitle: "PEACE ROAD 2027 行動指揮系統",
-        appSubtitle: "台中 → 基隆陰陽海｜20人車隊＋2部9人座",
         langBtn: "한국어",
+        // Portal
+        pBadge: "台中教會 → 基隆陰陽海｜5天 295 km｜20人車隊＋2部9人座",
+        pTitle: "請選擇您的操作模式",
+        pSubtitle: "騎士請點左側進入手機車架導航版；總控請點右側進入筆電指揮管理系統",
+        pRiderTag: "📱 手機車架專用",
+        pRiderTitle: "騎士專用導航版",
+        pRiderDesc: "Day 1～Day 5 超大按鈕一鍵切換、單站與全程 Google Maps 導航、日光／深色高對比與一鍵呼叫 2 號保母車。",
+        pRiderCta: "立即進入導航畫面",
+        pCmdTag: "🖥️ 總控筆電管理",
+        pCmdTitle: "行動指揮系統",
+        pCmdDesc: "總控 PIN 碼權限管理、打卡動態重算 ETA 與日落預警、雙車調度、站點現場註記、設定中心與一鍵複製 LINE 導航／戰報。",
+        pCmdCta: "進入總控指揮戰情室",
+        pFooter: "💡 兩大模式共用相同行程資料與中／韓雙語設定；進入後可隨時點擊左上角「🏠」返回切換模式。",
+        // Rider Mode
+        rTitle: "PEACE ROAD 騎士導航",
+        rSub: "台中 → 基隆陰陽海｜車架專用",
+        rSosBtn: "求救",
+        rProgressLbl: "今日進度",
+        rFullRouteBtn: "一鍵開啟本日全程導航 (Google Maps)",
+        rDistPrefix: "總里程 ",
+        rNavBtn: "開始導航到這站",
+        rNextBadge: "👉 下一站目標",
+        rDoneBadge: "✅ 已到達",
+        rMarkDone: "標記已到達",
+        rUndoDone: "取消到達",
+        rResetBtn: "↺ 清除本日「已到達」勾選紀錄",
+        rResetConfirm: "再按一次確認清除本日紀錄",
+        rResetToast: "✅ 已清除本日到達紀錄",
+        rSosTitle: "📞 緊急聯絡與支援車撥號",
+        rSosDesc: "若遇爆胎、體力不支或迷路，請先停靠路邊安全處再點擊撥打：",
+        rCallNow: "立即撥打",
+        dayShort: ["D1", "D2", "D3", "D4", "D5"],
+        dateShort: ["1/5", "1/6", "1/7", "1/8", "1/9"],
+        // Command Mode
+        cTitle: "PEACE ROAD 2027 行動指揮系統",
+        cSubtitle: "台中 → 基隆陰陽海｜20人車隊＋2部9人座",
         roleRider: "騎車唯讀",
         roleAdmin: "總控權限",
         lblSettings: "設定",
         lblEtaFinish: "預計抵達終點",
         lblCopyReport: "複製 LINE 戰報",
         lblQuickCheckin: "下一站打卡",
-        lblRiderNotice: "騎車唯讀模式（僅供檢視與導航）",
+        lblRiderNotice: "騎車唯讀模式（點右上角鎖頭解鎖總控）",
         hdrTimeline: "今日行程時間軸與站點管理",
         hdrVans: "雙車調度與一鍵導航（2部9人座）",
         hdrIncidents: "突發狀況紀錄",
@@ -504,11 +731,8 @@
         unitPerson: "人",
         unitBike: "台",
         vanStatus: {
-          moving: "移動中",
-          arrived: "已抵達佔位",
-          ready: "補給就緒",
-          following: "押後跟隨",
-          pickup: "路邊收容中"
+          moving: "移動中", arrived: "已抵達佔位", ready: "補給就緒",
+          following: "押後跟隨", pickup: "路邊收容中"
         },
         noIncidents: "目前無突發狀況，車隊平安行進中 🚴",
         incResolved: "已處理",
@@ -534,16 +758,50 @@
         toastAllDone: "🎉 本日所有站點皆已完成打卡！"
       },
       kr: {
-        appTitle: "PEACE ROAD 2027 현장 지휘 시스템",
-        appSubtitle: "타이중 → 지룽 음양해 | 20명 대열 + 9인승 2대",
         langBtn: "繁體中文",
+        // Portal
+        pBadge: "타이중 교회 → 지룽 음양해 | 5일 295 km | 20명 대열 + 9인승 2대",
+        pTitle: "사용 모드를 선택하세요",
+        pSubtitle: "라이더는 왼쪽 거치대 전용 내비게이션, 총괄 관리자는 오른쪽 지휘 시스템을 선택하세요",
+        pRiderTag: "📱 자전거 거치대 전용",
+        pRiderTitle: "라이더 전용 내비게이션",
+        pRiderDesc: "Day 1~5 초대형 버튼 원클릭 전환, 구간별 및 전체 Google Maps 길안내, 주간/야간 고대비 모드, 2호 보모차 비상 통화.",
+        pRiderCta: "내비게이션 화면 열기",
+        pCmdTag: "🖥️ 총괄 PC 관리 모드",
+        pCmdTitle: "현장 지휘 관리 시스템",
+        pCmdDesc: "총괄 PIN 권한 관리, 체크인 기반 실시간 ETA 및 일몰 경보, 차량 2대 배차, 현장 공지, 설정 센터 및 LINE 보고/길안내 복사.",
+        pCmdCta: "지휘 관리 시스템 열기",
+        pFooter: "💡 두 모드는 동일한 일정 데이터와 한/중 설정을 공유합니다. 좌측 상단 「🏠」 버튼으로 언제든 모드를 전환할 수 있습니다.",
+        // Rider Mode
+        rTitle: "PEACE ROAD 라이더 내비",
+        rSub: "타이중 → 지룽 음양해 | 거치대 전용",
+        rSosBtn: "비상",
+        rProgressLbl: "금일 진행",
+        rFullRouteBtn: "금일 전체 코스 길안내 (Google Maps)",
+        rDistPrefix: "총 거리 ",
+        rNavBtn: "이 지점으로 길안내 시작",
+        rNextBadge: "👉 다음 목표 지점",
+        rDoneBadge: "✅ 도착 완료",
+        rMarkDone: "도착 체크",
+        rUndoDone: "체크 취소",
+        rResetBtn: "↺ 금일 도착 체크 초기화",
+        rResetConfirm: "한 번 더 눌러 초기화 확인",
+        rResetToast: "✅ 금일 도착 기록이 초기화되었습니다",
+        rSosTitle: "📞 비상 연락 및 보모차 통화",
+        rSosDesc: "펑크, 체력 저하 또는 길 이탈 시 안전한 곳에 정차 후 통화하세요:",
+        rCallNow: "전화 걸기",
+        dayShort: ["D1", "D2", "D3", "D4", "D5"],
+        dateShort: ["1/5", "1/6", "1/7", "1/8", "1/9"],
+        // Command Mode
+        cTitle: "PEACE ROAD 2027 현장 지휘 시스템",
+        cSubtitle: "타이중 → 지룽 음양해 | 20명 대열 + 9인승 2대",
         roleRider: "라이더 읽기전용",
         roleAdmin: "총괄 관리자",
         lblSettings: "설정",
         lblEtaFinish: "도착 예정 시간",
         lblCopyReport: "LINE 현황 복사",
         lblQuickCheckin: "다음 지점 체크인",
-        lblRiderNotice: "라이더 읽기전용 모드 (조회 및 길안내 전용)",
+        lblRiderNotice: "읽기전용 모드 (우측 상단 자물쇠로 총괄 잠금해제)",
         hdrTimeline: "금일 일정 타임라인 및 지점 관리",
         hdrVans: "지원차량 2대 배차 및 원클릭 길안내",
         hdrIncidents: "돌발 상황 기록",
@@ -573,7 +831,7 @@
         departLabel: (t) => `${t} 출발 예정`,
         fieldNoteTitle: "총괄 현장 공지",
         van1Name: "1호 선도 지원차 (9인승)",
-        van1Role: "임무: 선착 주차 확보 및 보급품(바나나/초콜릿/음료) 준비",
+        van1Role: "임무: 선착 주차 확보 및 보급품 준비",
         van2Name: "2호 보모차 (9인승)",
         van2Role: "임무: 대열 후미 밀착, 체력 저하 학생 및 고장 자전거 탑승",
         lblVanTarget: "목표 합류 지점",
@@ -583,11 +841,8 @@
         unitPerson: "명",
         unitBike: "대",
         vanStatus: {
-          moving: "이동 중",
-          arrived: "도착/주차완료",
-          ready: "보급 준비완료",
-          following: "후미 밀착 중",
-          pickup: "학생 탑승 중"
+          moving: "이동 중", arrived: "도착/주차완료", ready: "보급 준비완료",
+          following: "후미 밀착 중", pickup: "학생 탑승 중"
         },
         noIncidents: "현재 돌발 상황 없음, 안전하게 라이딩 중 🚴",
         incResolved: "처리완료",
@@ -615,14 +870,14 @@
     };
 
     // =========================================================================
-    // 2. DEFAULT 5-DAY ROUTE DATA (33 STOPS WITH GPS & SCHEDULE)
+    // 2. UNIFIED 5-DAY ROUTE DATA (33 STOPS) & CONTACTS
     // =========================================================================
     const DEFAULT_ROUTE_DATA = [
       {
         dayId: 1, dayLabel: "Day 1", dateZh: "1/5（二）", dateKr: "1/5 (화)",
         titleZh: "台中教會 → 台1線海線 → 苗栗西湖柚子家",
         titleKr: "타이중 교회 → 1번 해안국도 → 먀오리 시후 민박",
-        distance: "71.0 km",
+        distance: "71.0 km", cycleStopCount: 7,
         leadZh: "陳緯倫", leadKr: "천웨이룬 (陳緯倫)",
         breakfastZh: "台中教會幫忙買", breakfastKr: "타이중 교회 준비",
         stops: [
@@ -630,7 +885,7 @@
           { id: "d1s2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "7-11 沙鹿大型門市（台灣大道）", nameKr: "세븐일레븐 사루 대형점", planned: "08:05", stay: 25, lat: 24.2285, lng: 120.5685, noteZh: "下弘光/靜宜長下坡後集結。補給：水、運動飲料、香蕉。支援車停超商停車場。", noteKr: "내리막 후 집결. 보급: 물, 이온음료, 바나나. 지원차 주차장 대기." },
           { id: "d1s3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "大甲鎮瀾宮周邊／文昌祠廣場", nameKr: "다자 진란궁 / 원창츠 광장", planned: "09:35", stay: 25, lat: 24.3444, lng: 120.6236, noteZh: "過大甲溪後整隊。補給：巧克力、鹽糖、補水。支援車停文昌祠或公有停車場。", noteKr: "다자강 통과 후 정비. 보급: 초콜릿, 소금사탕, 물." },
           { id: "d1s4", typeZh: "午餐", typeKr: "점심", nameZh: "通霄市區地方小吃／超商商圈", nameKr: "퉁샤오 시내 현지식 / 편의점", planned: "11:15", stay: 40, lat: 24.4895, lng: 120.6788, noteZh: "地方小吃或超商自理（40分）。進入苗栗海線逆風增強，支援車備熱飲。", noteKr: "현지식 또는 편의점 자유식 (40분). 해안 맞바람 강함, 따뜻한 음료 준비." },
-          { id: "d1s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "7-11 白沙屯／台1線大型門市", nameKr: "세븐일레븐 바이사툰 1번국도점", planned: "12:40", stay: 25, lat: 24.5682, lng: 120.7125, noteZh: "海線逆風段休整。補給：香蕉、能量凍、衛生紙。2號保母車可收容疲累學生。", noteKr: "맞바람 구간 휴식. 보급: 바나나, 에너지젤. 체력 저하 시 보모차 탑승." },
+          { id: "d1s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "7-11 白沙屯／台1線大型門市", nameKr: "세븐일레븐 바이사툰 1번국도점", planned: "12:40", stay: 25, lat: 24.5682, lng: 120.7125, noteZh: "海線逆風段休整。補給：香蕉、能量凍、衛生紙。2號保母車可收容疲累學生。", noteKr: "맞바람 구간 휴식. 보급: 바나나, 에너지젤. 체력 저하 시 2호 보모차 탑승." },
           { id: "d1s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "7-11 後龍／西湖交界門市", nameKr: "세븐일레븐 허우룽/시후 경계점", planned: "13:45", stay: 25, lat: 24.6145, lng: 120.7885, noteZh: "經後龍往西湖前最後整隊！前方進西湖有緩坡，2號保母車緊跟支援。", noteKr: "허우룽 경유 시후 진입 전 최종 정비! 오르막 구간 보모차 밀착 지원." },
           { id: "d1s7", typeZh: "終點/住宿", typeKr: "도착/숙소", nameZh: "苗栗西湖柚子家", nameKr: "먀오리 시후 유자 민박", planned: "14:40", stay: 0, lat: 24.5578, lng: 120.7554, noteZh: "單車停放民宿庭院集中上鎖（17:00入住）。晚餐預訂西湖/後龍合菜或便當。", noteKr: "자전거 민박 마당 주차 및 잠금 (17:00 체크인)." }
         ]
@@ -639,7 +894,7 @@
         dayId: 2, dayLabel: "Day 2", dateZh: "1/6（三）", dateKr: "1/6 (수)",
         titleZh: "苗栗西湖 → 後龍 → 龍鳳/南寮漁港 → 湖口 → 中壢教會",
         titleKr: "먀오리 시후 → 허우룽 → 난랴오 어항 → 중리 교회",
-        distance: "86.0 km",
+        distance: "86.0 km", cycleStopCount: 7,
         leadZh: "佐藤碩榮", leadKr: "사토 세키에이 (佐藤碩榮)",
         breakfastZh: "民宿提供(自煮蛋+煮熱可可)", breakfastKr: "민박 제공 (삶은계란+핫초코)",
         stops: [
@@ -647,7 +902,7 @@
           { id: "d2s2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "竹南龍鳳漁港", nameKr: "주난 룽펑 어항", planned: "08:40", stay: 25, lat: 24.6975, lng: 120.8588, noteZh: "已確定補給：衛生紙、巧克力、香蕉。停車場極大，支援車停景觀橋旁會合。", noteKr: "보급: 휴지, 초콜릿, 바나나. 경관교 옆 대형 주차장 합류." },
           { id: "d2s3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "香山濕地賞蟹步道停車場", nameKr: "샹산 습지 게관찰로 주차장", planned: "09:50", stay: 25, lat: 24.7765, lng: 120.9135, noteZh: "17公里海岸線中繼站，逆風最強段。補給熱水、能量棒。", noteKr: "17km 해안도로 강풍 구간 중간 휴식. 따뜻한 물, 에너지바 보급." },
           { id: "d2s4", typeZh: "午餐", typeKr: "점심", nameZh: "新竹南寮漁港（碼頭海鮮餐廳）", nameKr: "신주 난랴오 어항 (부두 해산물 식당)", planned: "11:15", stay: 40, lat: 24.8495, lng: 120.9288, noteZh: "碼頭海鮮餐廳用餐（40分，建議提前預訂出菜）。停車場寬敞。", noteKr: "부두 해산물 식당 점심 (40분). 넓은 주차장 이용." },
-          { id: "d2s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "新竹縣湖口天主堂", nameKr: "신주 후커우 성당", planned: "13:00", stay: 25, lat: 24.8768, lng: 121.0592, noteZh: "由海線切入台1線/湖口有緩上坡，2號保母車機動收容體力不支學生。", noteKr: "해안에서 내륙 오르막 구간, 필요 시 보모차 탑승 지원." },
+          { id: "d2s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "新竹縣湖口天主堂", nameKr: "신주 후커우 성당", planned: "13:00", stay: 25, lat: 24.8768, lng: 121.0592, noteZh: "由海線切入台1線/湖口有緩上坡，2號保母車機動收容體力不支學生。", noteKr: "해안에서 내륙 오르막 구간, 필요 시 2호 보모차 탑승 지원." },
           { id: "d2s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "7-11 楊梅埔心台1線大型門市", nameKr: "세븐일레븐 양메이 푸신점", planned: "14:20", stay: 25, lat: 24.9188, lng: 121.1812, noteZh: "進中壢市區前最後一次整隊補給，提醒市區車流安全。", noteKr: "중리 시내 진입 전 마지막 휴식 및 교통 안전 점검." },
           { id: "d2s7", typeZh: "終點/住宿", typeKr: "도착/숙소", nameZh: "桃園中壢教會", nameKr: "타오위안 중리 교회", planned: "15:35", stay: 0, lat: 24.9562, lng: 121.2416, noteZh: "單車停放桃園教會（17:00入住）。晚餐教會接待，晚上洗衣與夜市交流。", noteKr: "교회 주차 및 숙박 (17:00 체크인). 저녁 교회 접대, 세탁 및 야시장 교류." }
         ]
@@ -656,7 +911,7 @@
         dayId: 3, dayLabel: "Day 3", dateZh: "1/7（四）", dateKr: "1/7 (목)",
         titleZh: "桃園中壢 → 台15線 → 八里 → 淡江大橋 → 淡水研修院",
         titleKr: "중리 교회 → 15번국도 → 바리 → 단장대교 → 단수이 연수원",
-        distance: "62.0 km",
+        distance: "62.0 km", cycleStopCount: 7,
         leadZh: "佐藤碩榮", leadKr: "사토 세키에이 (佐藤碩榮)",
         breakfastZh: "桃園教會幫忙買", breakfastKr: "타오위안 교회 준비",
         stops: [
@@ -665,7 +920,7 @@
           { id: "d3s3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "竹圍漁港", nameKr: "주웨이 어항", planned: "10:00", stay: 25, lat: 25.1172, lng: 121.2435, noteZh: "漁港停車場腹地大，適合20台單車與2部9人座集結補給。", noteKr: "대형 주차장 집결, 화장실 및 초콜릿 보급." },
           { id: "d3s4", typeZh: "午餐", typeKr: "점심", nameZh: "林口下福／八里台15線小吃商圈", nameKr: "린커우 / 바리 현지식 상권", planned: "11:25", stay: 40, lat: 25.1345, lng: 121.3785, noteZh: "地方小吃或超商自理（40分），補充熱食迎戰午後淡江大橋海風。", noteKr: "현지식/편의점 자유식 (40분). 오후 단장대교 횡단 대비 따뜻한 식사." },
           { id: "d3s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "八里渡船頭老街", nameKr: "바리 선착장 거리", planned: "12:45", stay: 25, lat: 25.1585, lng: 121.4342, noteZh: "上淡江大橋前整隊與補給（可嚐雙胞胎）。支援車停八里公有停車場。", noteKr: "단장대교 진입 전 정비 및 간식. 지원차 공영주차장 대기." },
-          { id: "d3s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "淡江大橋（自行車道／淡水端）", nameKr: "단장대교 (자전거도로 / 단수이 측)", planned: "13:40", stay: 25, lat: 25.1715, lng: 121.4225, noteZh: "重點亮點！單車走橋面專用自行車道直達淡水，注意側風禁單手拍照；2部汽車走主車道過橋。", noteKr: "핵심 코스! 자전거 전용도로 횡단 (측풍 주의, 한손 촬영 금지). 차량은 본선 횡단." },
+          { id: "d3s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "淡江大橋（自行車道／淡水端）", nameKr: "단장대교 (자전거도로 / 단수이 측)", planned: "13:40", stay: 25, lat: 25.1715, lng: 121.4225, noteZh: "⚠️ 橋面側風強！單車走橋面專用自行車道，雙手緊握龍頭禁單手拍照；2部汽車走主車道過橋。", noteKr: "⚠️ 다리 측풍 강함! 자전거 전용도로 횡단, 한손 촬영 금지. 차량은 본선 횡단." },
           { id: "d3s7", typeZh: "終點/住宿", typeKr: "도착/숙소", nameZh: "淡水研修院", nameKr: "단수이 연수원", planned: "14:30", stay: 0, lat: 25.1822, lng: 121.4455, noteZh: "進忠愛街前有短上坡（18:00前入住）。單車停放研修院指定區。", noteKr: "진입 전 짧은 오르막 (18:00 체크인). 자전거 원내 지정구역 보관." }
         ]
       },
@@ -673,7 +928,7 @@
         dayId: 4, dayLabel: "Day 4", dateZh: "1/8（五）", dateKr: "1/8 (금)",
         titleZh: "淡水研修院 → 台2線北海岸 → 金山老街 → 基隆國華飯店",
         titleKr: "단수이 연수원 → 북부 해안도로(2번국도) → 진산 → 지룽 호텔",
-        distance: "60.0 km",
+        distance: "60.0 km", cycleStopCount: 7,
         leadZh: "韓靜旼老師", leadKr: "한정민 선생님",
         breakfastZh: "淡水教會幫忙買", breakfastKr: "단수이 교회 준비",
         stops: [
@@ -681,8 +936,8 @@
           { id: "d4s2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "淺水灣海濱公園（對面7-11）", nameKr: "첸수이완 해변공원 (세븐일레븐)", planned: "09:15", stay: 25, lat: 25.2498, lng: 121.4718, noteZh: "公有停車場寬敞，適合喝熱飲、上廁所、拍海景團體照。", noteKr: "넓은 주차장, 따뜻한 음료 보급 및 단체 사진 촬영." },
           { id: "d4s3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "石門洞風景區停車場", nameKr: "스먼둥 해식동굴 주차장", planned: "10:30", stay: 25, lat: 25.2932, lng: 121.5678, noteZh: "台灣最北端強風段！補給熱可可/熱水、巧克力，支援車務必緊跟防失溫。", noteKr: "대만 최북단 강풍 구간! 핫초코/따뜻한 물 보급, 저체온 주의." },
           { id: "d4s4", typeZh: "午餐", typeKr: "점심", nameZh: "金山老街（金包里街小吃）", nameKr: "진산 옛거리 (현지식/오리고기)", planned: "11:45", stay: 40, lat: 25.2218, lng: 121.6378, noteZh: "地方小吃自理（金山鴨肉、麵食熱湯，40分）。支援車停立體停車場。", noteKr: "현지식 자유식 (40분). 지원차 공영주차장 대기." },
-          { id: "d4s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "萬里翡翠灣 7-11", nameKr: "완리 비취만 세븐일레븐", planned: "13:05", stay: 25, lat: 25.1832, lng: 121.6865, noteZh: "爬大武崙坡前最後補給，體力不支者可先上2號保母車。", noteKr: "다우룬 오르막 전 최종 보급, 체력 저하 시 보모차 탑승." },
-          { id: "d4s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "大武崙／外木山路口 7-11", nameKr: "다우룬 / 와이무산 입구 세븐일레븐", planned: "14:10", stay: 25, lat: 25.1542, lng: 121.7168, noteZh: "翻越大武崙坡後休整，接下來一路下滑進基隆市區，請檢查煞車控速。", noteKr: "오르막 통과 후 휴식. 지룽 시내 내리막 진입 전 브레이크 점검." },
+          { id: "d4s5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "萬里翡翠灣 7-11", nameKr: "완리 비취만 세븐일레븐", planned: "13:05", stay: 25, lat: 25.1832, lng: 121.6865, noteZh: "爬大武崙坡前最後補給，體力不支者可先上2號保母車。", noteKr: "다우룬 오르막 전 최종 보급, 체력 저하 시 2호 보모차 탑승." },
+          { id: "d4s6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "大武崙／外木山路口 7-11", nameKr: "다우룬 / 와이무산 입구 세븐일레븐", planned: "14:10", stay: 25, lat: 25.1542, lng: 121.7168, noteZh: "⚠️ 翻越大武崙坡後一路長下坡進基隆市區，請務必檢查煞車並控制車速！", noteKr: "⚠️ 지룽 시내까지 긴 내리막! 브레이크 점검 및 감속 필수!" },
           { id: "d4s7", typeZh: "終點/住宿", typeKr: "도착/숙소", nameZh: "基隆國華商務飯店", nameKr: "지룽 궈화 비즈니스 호텔", planned: "15:05", stay: 0, lat: 25.1282, lng: 121.7435, noteZh: "緊鄰基隆廟口夜市，晚餐自理。單車請依飯店安排室內停放。", noteKr: "지룽 묘구 야시장 인접 (저녁 자유식). 자전거 호텔 실내 보관." }
         ]
       },
@@ -690,41 +945,44 @@
         dayId: 5, dayLabel: "Day 5", dateZh: "1/9（六）", dateKr: "1/9 (토)",
         titleZh: "基隆國華飯店 → 潮境公園 → 陰陽海完騎（收車）→ 九份",
         titleKr: "지룽 호텔 → 차오징 공원 → 음양해 완주(자전거 수거) → 지우펀",
-        distance: "16.0 km",
+        distance: "16.0 km", cycleStopCount: 3,
         leadZh: "韓靜旼老師", leadKr: "한정민 선생님",
         breakfastZh: "(司機協助買)", breakfastKr: "기사님 준비",
         stops: [
           { id: "d5s1", typeZh: "出發點", typeKr: "출발", nameZh: "基隆國華商務飯店", nameKr: "지룽 궈화 비즈니스 호텔", planned: "08:30", stay: 0, lat: 25.1282, lng: 121.7435, noteZh: "沿基隆港東岸出發，市區車多請靠右單排騎乘。", noteKr: "지룽항 동쪽 해안 출발, 시내 차량 주의하며 1열 주행." },
           { id: "d5s2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "八斗子潮境公園", nameKr: "바더우즈 차오징 공원", planned: "09:05", stay: 25, lat: 25.1442, lng: 121.8032, noteZh: "完騎前最美海岸線！停留25分喝水補給、拍攝跨國交流紀念大合照。", noteKr: "완주 전 최고 절경! 25분 휴식 및 한-대만 교류 기념 단체사진." },
-          { id: "d5s3", typeZh: "終點/收車點", typeKr: "완주/수거", nameZh: "水湳洞陰陽海停車場", nameKr: "수이난둥 음양해 주차장 (완주)", planned: "10:05", stay: 60, lat: 25.1225, lng: 121.8632, noteZh: "完騎儀式！20台單車由租車行派貨車現場收車，團員轉搭巴士上九份。", noteKr: "완주 기념식! 렌탈업체 트럭 자전거 20대 현장 수거 후 버스로 지우펀 이동." },
-          { id: "d5s4", typeZh: "午餐", typeKr: "점심", nameZh: "九份老街（午餐交流）", nameKr: "지우펀 옛거리 (점심 교류)", planned: "11:30", stay: 40, lat: 25.1098, lng: 121.8452, noteZh: "九份午餐（40分），餐後搭巴士返回台北本部教會。", noteKr: "지우펀 점심 식사 (40분) 후 버스로 타이베이 본부 교회 이동." },
+          { id: "d5s3", typeZh: "完騎/收車點", typeKr: "완주/수거", nameZh: "水湳洞陰陽海停車場", nameKr: "수이난둥 음양해 주차장 (완주)", planned: "10:05", stay: 60, lat: 25.1225, lng: 121.8632, noteZh: "🎉 完騎儀式！20台單車由租車行派貨車現場收車，團員轉搭巴士上九份。", noteKr: "🎉 완주 기념식! 렌탈업체 트럭 자전거 20대 현장 수거 후 버스로 지우펀 이동." },
+          { id: "d5s4", typeZh: "巴士午餐", typeKr: "버스 이동 점심", nameZh: "九份老街（午餐交流）", nameKr: "지우펀 옛거리 (점심 교류)", planned: "11:30", stay: 40, lat: 25.1098, lng: 121.8452, noteZh: "九份午餐（40分），餐後搭巴士返回台北本部教會。", noteKr: "지우펀 점심 식사 (40분) 후 버스로 타이베이 본부 교회 이동." },
           { id: "d5s5", typeZh: "下榻住宿", typeKr: "숙소", nameZh: "台北本部教會", nameKr: "타이베이 본부 교회", planned: "14:30", stay: 0, lat: 25.0022, lng: 121.4848, noteZh: "抵達中和本部教會入住，晚餐由本部教會接待。", noteKr: "중허 본부 교회 도착 및 체크인, 저녁 교회 접대." }
         ]
       }
     ];
 
     const DEFAULT_CONTACTS = [
-      { id: "c1", nameZh: "緊急救護（救護車／消防）", nameKr: "응급 구조 (119 구급차)", phone: "119", urgent: true },
-      { id: "c2", nameZh: "緊急報案（警察局）", nameKr: "경찰 신고 (110)", phone: "110", urgent: true },
-      { id: "c3", nameZh: "活動總指揮", nameKr: "총괄 지휘자", phone: "0900-000-001", urgent: false },
+      { id: "c1", nameZh: "緊急救護（119 救護車）", nameKr: "응급 구조 (119 구급차)", phone: "119", urgent: true },
+      { id: "c2", nameZh: "緊急報案（110 警察局）", nameKr: "경찰 신고 (110)", phone: "110", urgent: true },
+      { id: "c3", nameZh: "2號保母車司機（收容／故障車）", nameKr: "2호 보모차 기사님 (탑승/고장)", phone: "0900-000-003", urgent: false },
       { id: "c4", nameZh: "1號前導車司機", nameKr: "1호 선도차 기사님", phone: "0900-000-002", urgent: false },
-      { id: "c5", nameZh: "2號保母車司機", nameKr: "2호 보모차 기사님", phone: "0900-000-003", urgent: false },
+      { id: "c5", nameZh: "活動總指揮", nameKr: "총괄 지휘자", phone: "0900-000-001", urgent: false },
       { id: "c6", nameZh: "租車行／收車貨車", nameKr: "자전거 렌탈/수거 트럭", phone: "0900-000-004", urgent: false }
     ];
 
     // =========================================================================
-    // 3. STATE MANAGEMENT (LOCALSTORAGE + MIGRATION)
+    // 3. UNIFIED STATE MANAGEMENT
     // =========================================================================
-    const STORAGE_KEY = "PEACE_ROAD_2027_CMD_V2";
+    const STORAGE_KEY = "PEACE_ROAD_2027_UNIFIED_V1";
     let state = {
+      currentView: "portal", // "portal" | "rider" | "command"
       lang: "zh",
-      role: "rider", // Default strictly read-only ("rider" | "admin")
-      pin: "2027",
       activeDay: 1,
+      riderDark: false,
+      riderDoneStops: {},
+      role: "rider", // Always boots to safe read-only in Command Mode
+      pin: "2027",
       mobileTab: "timeline",
       routeData: JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA)),
-      checkIns: {},   // stopId -> "HH:MM"
-      stopNotes: {},  // stopId -> { text: "...", updatedAt: "HH:MM" }
+      checkIns: {},
+      stopNotes: {},
       vans: {
         van1: { stopId: "d1s2", status: "moving" },
         van2: { stopId: "d1s2", status: "following", riders: 0, bikes: 0 }
@@ -733,6 +991,8 @@
       contacts: JSON.parse(JSON.stringify(DEFAULT_CONTACTS))
     };
 
+    let riderResetArmed = false;
+    let cmdResetArmed = false;
     let activeCheckInStopId = null;
     let activeNoteStopId = null;
     let selectedIncType = "flat";
@@ -746,7 +1006,8 @@
           state = {
             ...state,
             ...parsed,
-            role: "rider" // Always boot into safe read-only rider mode
+            currentView: "portal", // Always start on the 2-button Portal screen
+            role: "rider"          // Always boot Command Mode in read-only mode
           };
           if (!state.routeData || !state.routeData.length) {
             state.routeData = JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA));
@@ -754,18 +1015,9 @@
           if (!state.contacts || !state.contacts.length) {
             state.contacts = JSON.parse(JSON.stringify(DEFAULT_CONTACTS));
           }
-          // Auto-migrate legacy names from older cache
-          state.routeData.forEach(d => {
-            if (d.leadZh === "陳偉倫") d.leadZh = "陳緯倫";
-            if (d.leadKr && d.leadKr.includes("陳偉倫")) d.leadKr = d.leadKr.replace("陳偉倫", "陳緯倫");
-          });
-          state.contacts.forEach(c => {
-            if (c.nameZh === "2號壓隊車司機") c.nameZh = "2號保母車司機";
-            if (c.nameKr === "2호 후미차 기사님") c.nameKr = "2호 보모차 기사님";
-          });
         }
       } catch (e) {
-        console.error("Failed to load state:", e);
+        console.warn("Load state error:", e);
       }
     }
 
@@ -773,7 +1025,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.error("Failed to save state:", e);
+        console.warn("Save state error:", e);
       }
     }
 
@@ -782,7 +1034,249 @@
     }
 
     // =========================================================================
-    // 4. TIME & SCHEDULE RECALCULATION ENGINE
+    // 4. VIEW SWITCHING (PORTAL <-> RIDER <-> COMMAND)
+    // =========================================================================
+    function enterView(viewName) {
+      state.currentView = viewName;
+      riderResetArmed = false;
+
+      document.getElementById("view-portal").classList.toggle("hidden", viewName !== "portal");
+      document.getElementById("view-rider").classList.toggle("hidden", viewName !== "rider");
+      document.getElementById("view-command").classList.toggle("hidden", viewName !== "command");
+
+      // Only apply dark-cockpit theme when inside Rider view
+      if (viewName === "rider" && state.riderDark) {
+        document.body.classList.add("dark-cockpit");
+      } else {
+        document.body.classList.remove("dark-cockpit");
+      }
+
+      renderActiveView();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderActiveView() {
+      if (state.currentView === "portal") {
+        renderPortal();
+      } else if (state.currentView === "rider") {
+        renderRider();
+      } else {
+        renderCommand();
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === "zh" ? "kr" : "zh";
+      saveState();
+      renderActiveView();
+    }
+
+    function selectDay(dayId) {
+      state.activeDay = dayId;
+      riderResetArmed = false;
+      saveState();
+      renderActiveView();
+      if (state.currentView === "rider") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // =========================================================================
+    // 5. PORTAL RENDERER
+    // =========================================================================
+    function renderPortal() {
+      document.getElementById("p-btn-lang").textContent = t("langBtn");
+      document.getElementById("p-badge").textContent = t("pBadge");
+      document.getElementById("p-title").textContent = t("pTitle");
+      document.getElementById("p-subtitle").textContent = t("pSubtitle");
+      document.getElementById("p-rider-tag").textContent = t("pRiderTag");
+      document.getElementById("p-rider-title").textContent = t("pRiderTitle");
+      document.getElementById("p-rider-desc").textContent = t("pRiderDesc");
+      document.getElementById("p-rider-cta").textContent = t("pRiderCta");
+      document.getElementById("p-cmd-tag").textContent = t("pCmdTag");
+      document.getElementById("p-cmd-title").textContent = t("pCmdTitle");
+      document.getElementById("p-cmd-desc").textContent = t("pCmdDesc");
+      document.getElementById("p-cmd-cta").textContent = t("pCmdCta");
+      document.getElementById("p-footer").textContent = t("pFooter");
+    }
+
+    // =========================================================================
+    // 6. RIDER NAVIGATION MODE RENDERER & LOGIC
+    // =========================================================================
+    function renderRider() {
+      const isZh = state.lang === "zh";
+      const dayObj = getActiveDayObj();
+
+      document.body.classList.toggle("dark-cockpit", state.riderDark);
+      document.getElementById("r-btn-theme").textContent = state.riderDark ? "🌙" : "☀️";
+      document.getElementById("r-title").textContent = t("rTitle");
+      document.getElementById("r-sub").textContent = t("rSub");
+      document.getElementById("r-btn-lang").textContent = t("langBtn");
+      document.getElementById("r-sos-btn").textContent = t("rSosBtn");
+      document.getElementById("r-progress-lbl").textContent = t("rProgressLbl");
+      document.getElementById("r-full-route-lbl").textContent = t("rFullRouteBtn");
+      document.getElementById("r-btn-reset-day").textContent = riderResetArmed ? t("rResetConfirm") : t("rResetBtn");
+
+      // D1 ~ D5 5-column huge buttons
+      document.getElementById("r-day-grid").innerHTML = state.routeData.map((d, idx) => {
+        const active = d.dayId === state.activeDay;
+        return `
+          <button onclick="selectDay(${d.dayId})" class="big-btn py-2.5 rounded-2xl border-2 flex flex-col items-center justify-center leading-tight ${
+            active
+              ? "bg-emerald-500 text-slate-950 border-emerald-300 shadow-lg"
+              : "bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700"
+          }">
+            <span class="text-base sm:text-lg font-black">${t("dayShort")[idx]}</span>
+            <span class="text-[11px] font-extrabold ${active ? "text-slate-900" : "text-slate-400"}">${t("dateShort")[idx]}</span>
+          </button>
+        `;
+      }).join("");
+
+      const doneCount = dayObj.stops.filter(s => state.riderDoneStops[s.id]).length;
+      document.getElementById("r-day-pill").textContent = dayObj.dayLabel;
+      document.getElementById("r-day-date").textContent = isZh ? dayObj.dateZh : dayObj.dateKr;
+      document.getElementById("r-day-title").textContent = isZh ? dayObj.titleZh : dayObj.titleKr;
+      document.getElementById("r-day-meta").textContent = `${t("leadPrefix")}${isZh ? dayObj.leadZh : dayObj.leadKr}｜${t("rDistPrefix")}${dayObj.distance}`;
+      document.getElementById("r-day-progress").textContent = `${doneCount} / ${dayObj.stops.length}`;
+
+      // Full-day cycling route link
+      const count = dayObj.cycleStopCount || dayObj.stops.length;
+      const cycleStops = dayObj.stops.slice(0, count);
+      const origin = `${cycleStops[0].lat},${cycleStops[0].lng}`;
+      const destination = `${cycleStops[cycleStops.length - 1].lat},${cycleStops[cycleStops.length - 1].lng}`;
+      const waypoints = cycleStops.slice(1, -1).map(s => `${s.lat},${s.lng}`).join("|");
+      document.getElementById("r-btn-full-route").href =
+        `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}`;
+
+      // Render stop cards
+      const nextIndex = dayObj.stops.findIndex(s => !state.riderDoneStops[s.id]);
+      document.getElementById("r-stops-container").innerHTML = dayObj.stops.map((stop, idx) => {
+        const isDone = !!state.riderDoneStops[stop.id];
+        const isNext = idx === nextIndex;
+        const stopType = isZh ? stop.typeZh : stop.typeKr;
+        const stopName = isZh ? stop.nameZh : stop.nameKr;
+        const stopNote = isZh ? stop.noteZh : stop.noteKr;
+        const fieldNote = state.stopNotes[stop.id];
+        const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`;
+
+        const cardStyle = isDone
+          ? "cockpit-card cockpit-card-done bg-slate-50 border-emerald-300 opacity-80"
+          : isNext
+            ? "cockpit-card cockpit-card-next bg-white border-blue-500 ring-4 ring-blue-500/20 shadow-md"
+            : "cockpit-card bg-white border-slate-200 shadow-sm";
+
+        const numBg = isDone ? "bg-emerald-600 text-white" : isNext ? "bg-blue-600 text-white" : "bg-slate-800 text-white";
+        const navBtnStyle = isDone
+          ? "bg-slate-600 hover:bg-slate-700 text-white"
+          : isNext
+            ? "bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-lg"
+            : "bg-emerald-600 hover:bg-emerald-700 text-white shadow";
+
+        // Display Admin's yellow field note if present
+        const adminNoteHtml = (fieldNote && fieldNote.text) ? `
+          <div class="mt-2.5 rounded-2xl bg-amber-100 border-2 border-amber-400 px-3.5 py-2.5 text-amber-950">
+            <div class="text-[11px] font-black text-amber-900">📌 ${t("fieldNoteTitle")} (${fieldNote.updatedAt || ""})</div>
+            <p class="text-sm font-extrabold mt-0.5 whitespace-pre-wrap">${escapeHtml(fieldNote.text)}</p>
+          </div>
+        ` : "";
+
+        return `
+          <article class="rounded-3xl border-2 p-4 ${cardStyle}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${numBg} text-lg font-black flex items-center justify-center shrink-0">
+                  ${isDone ? "✓" : idx + 1}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-black text-blue-600">${escapeHtml(stopType)}</span>
+                  ${stop.stay > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-black">${t("stayUnit")(stop.stay)}</span>` : ""}
+                  ${isNext ? `<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-black">${t("rNextBadge")}</span>` : ""}
+                  ${isDone ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black">${t("rDoneBadge")}</span>` : ""}
+                </div>
+              </div>
+              <div class="text-2xl font-black tracking-tight leading-none shrink-0">${stop.planned}</div>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-black mt-2.5 leading-snug">${escapeHtml(stopName)}</h3>
+
+            <p class="cockpit-note mt-2 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+              ${escapeHtml(stopNote)}
+            </p>
+
+            ${adminNoteHtml}
+
+            <div class="mt-3.5 flex items-stretch gap-2">
+              <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="big-btn flex-1 py-4 px-4 rounded-2xl ${navBtnStyle} text-base sm:text-lg font-black flex items-center justify-center gap-2">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>${t("rNavBtn")}</span>
+              </a>
+              <button onclick="toggleRiderStopDone('${stop.id}')" class="big-btn px-3.5 rounded-2xl border-2 text-xs font-black flex flex-col items-center justify-center shrink-0 min-w-[78px] ${
+                isDone
+                  ? "bg-emerald-100 border-emerald-400 text-emerald-900"
+                  : "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200"
+              }">
+                <span class="text-lg leading-none mb-0.5">${isDone ? "↩" : "✓"}</span>
+                <span>${isDone ? t("rUndoDone") : t("rMarkDone")}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleRiderStopDone(stopId) {
+      if (state.riderDoneStops[stopId]) delete state.riderDoneStops[stopId];
+      else state.riderDoneStops[stopId] = true;
+      saveState();
+      renderRider();
+    }
+
+    function toggleRiderTheme() {
+      state.riderDark = !state.riderDark;
+      saveState();
+      renderRider();
+    }
+
+    function handleRiderResetDay() {
+      if (!riderResetArmed) {
+        riderResetArmed = true;
+        renderRider();
+        setTimeout(() => { riderResetArmed = false; if (state.currentView === "rider") renderRider(); }, 3500);
+        return;
+      }
+      const dayObj = getActiveDayObj();
+      dayObj.stops.forEach(s => delete state.riderDoneStops[s.id]);
+      riderResetArmed = false;
+      saveState();
+      renderRider();
+      showToast(t("rResetToast"));
+    }
+
+    function openSosModal() {
+      const isZh = state.lang === "zh";
+      document.getElementById("r-sos-title").textContent = t("rSosTitle");
+      document.getElementById("r-sos-desc").textContent = t("rSosDesc");
+      document.getElementById("r-sos-list").innerHTML = state.contacts.map(c => `
+        <a href="tel:${encodeURIComponent(c.phone)}" class="big-btn flex items-center justify-between gap-3 p-4 rounded-2xl border-2 ${
+          c.urgent ? "bg-rose-50 border-rose-300" : "bg-slate-50 border-slate-200"
+        }">
+          <div class="min-w-0">
+            <div class="text-sm font-black ${c.urgent ? "text-rose-800" : "text-slate-900"} truncate">${escapeHtml(isZh ? c.nameZh : c.nameKr)}</div>
+            <div class="text-sm font-mono font-bold text-slate-500 mt-0.5">${escapeHtml(c.phone)}</div>
+          </div>
+          <span class="px-4 py-2.5 rounded-xl ${c.urgent ? "bg-rose-600" : "bg-blue-600"} text-white text-xs font-black shrink-0 shadow">
+            📞 ${t("rCallNow")}
+          </span>
+        </a>
+      `).join("");
+      openModal("modal-sos");
+    }
+
+    // =========================================================================
+    // 7. COMMAND CENTER ENGINE & RENDERER
     // =========================================================================
     function toMins(hhmm) {
       if (!hhmm || !hhmm.includes(":")) return 0;
@@ -792,9 +1286,7 @@
 
     function toHHMM(totalMins) {
       let m = ((totalMins % 1440) + 1440) % 1440;
-      const h = Math.floor(m / 60);
-      const min = m % 60;
-      return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     }
 
     function getNowHHMM() {
@@ -809,123 +1301,100 @@
     function computeDaySchedule(dayObj) {
       let currentDelay = 0;
       let lastCheckedIdx = -1;
-
       const computedStops = dayObj.stops.map((stop, idx) => {
         const plannedMins = toMins(stop.planned);
         const actual = state.checkIns[stop.id];
         let displayMins = plannedMins + currentDelay;
         let isDone = false;
-
         if (actual) {
           displayMins = toMins(actual);
           currentDelay = displayMins - plannedMins;
           isDone = true;
           lastCheckedIdx = idx;
         }
-
-        const departMins = displayMins + (Number(stop.stay) || 0);
         return {
           ...stop,
           isDone,
           actualTime: actual || null,
           displayTime: toHHMM(displayMins),
           displayMins,
-          departTime: toHHMM(departMins),
-          delayAtStop: displayMins - plannedMins
+          departTime: toHHMM(displayMins + (Number(stop.stay) || 0))
         };
       });
-
       const nextIdx = lastCheckedIdx + 1 < computedStops.length ? lastCheckedIdx + 1 : -1;
       const finalStop = computedStops[computedStops.length - 1];
-      const sunsetRisk = finalStop && finalStop.displayMins >= toMins("17:00");
-
       return {
         stops: computedStops,
         delayMins: currentDelay,
         doneCount: computedStops.filter(s => s.isDone).length,
         nextIdx,
         finalEta: finalStop ? finalStop.displayTime : "--:--",
-        sunsetRisk
+        sunsetRisk: finalStop && finalStop.displayMins >= toMins("17:00")
       };
     }
 
-    // =========================================================================
-    // 5. CORE RENDERING
-    // =========================================================================
-    function renderAll() {
+    function renderCommand() {
       const isAdmin = state.role === "admin";
+      const isZh = state.lang === "zh";
       const dayObj = getActiveDayObj();
       const sch = computeDaySchedule(dayObj);
 
-      // Header Static Texts
-      document.getElementById("app-title").textContent = t("appTitle");
-      document.getElementById("app-subtitle").textContent = t("appSubtitle");
-      document.getElementById("btn-lang-toggle").textContent = t("langBtn");
-      document.getElementById("lbl-settings").textContent = t("lblSettings");
-      document.getElementById("lbl-eta-finish").textContent = t("lblEtaFinish");
-      document.getElementById("lbl-copy-report").textContent = t("lblCopyReport");
-      document.getElementById("lbl-quick-checkin").textContent = t("lblQuickCheckin");
-      document.getElementById("lbl-rider-notice").textContent = t("lblRiderNotice");
-      document.getElementById("hdr-timeline").innerHTML = `<span>📍</span><span>${t("hdrTimeline")}</span>`;
-      document.getElementById("hdr-vans").innerHTML = `<span>🚐</span><span>${t("hdrVans")}</span>`;
-      document.getElementById("hdr-incidents").innerHTML = `<span>🚨</span><span>${t("hdrIncidents")}</span>`;
-      document.getElementById("lbl-report-inc").textContent = t("lblReportInc");
-      document.getElementById("hdr-contacts").innerHTML = `<span>📞</span><span>${t("hdrContacts")}</span>`;
-      document.getElementById("mob-lbl-timeline").textContent = t("mobTimeline");
-      document.getElementById("mob-lbl-vans").textContent = t("mobVans");
-      document.getElementById("mob-lbl-incidents").textContent = t("mobIncidents");
+      document.getElementById("c-app-title").textContent = t("cTitle");
+      document.getElementById("c-app-subtitle").textContent = t("cSubtitle");
+      document.getElementById("c-btn-lang-toggle").textContent = t("langBtn");
+      document.getElementById("c-lbl-settings").textContent = t("lblSettings");
+      document.getElementById("c-lbl-eta-finish").textContent = t("lblEtaFinish");
+      document.getElementById("c-lbl-copy-report").textContent = t("lblCopyReport");
+      document.getElementById("c-lbl-quick-checkin").textContent = t("lblQuickCheckin");
+      document.getElementById("c-lbl-rider-notice").textContent = t("lblRiderNotice");
+      document.getElementById("c-hdr-timeline").innerHTML = `<span>📍</span><span>${t("hdrTimeline")}</span>`;
+      document.getElementById("c-hdr-vans").innerHTML = `<span>🚐</span><span>${t("hdrVans")}</span>`;
+      document.getElementById("c-hdr-incidents").innerHTML = `<span>🚨</span><span>${t("hdrIncidents")}</span>`;
+      document.getElementById("c-lbl-report-inc").textContent = t("lblReportInc");
+      document.getElementById("c-hdr-contacts").innerHTML = `<span>📞</span><span>${t("hdrContacts")}</span>`;
+      document.getElementById("c-mob-lbl-timeline").textContent = t("mobTimeline");
+      document.getElementById("c-mob-lbl-vans").textContent = t("mobVans");
+      document.getElementById("c-mob-lbl-incidents").textContent = t("mobIncidents");
 
-      // Role Button & Admin Controls Visibility
-      const roleBtn = document.getElementById("btn-role-toggle");
-      const roleIcon = document.getElementById("role-icon");
-      const roleLabel = document.getElementById("role-label");
+      const roleBtn = document.getElementById("c-btn-role-toggle");
       if (isAdmin) {
         roleBtn.className = "tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border shadow-sm bg-amber-400 text-slate-900 border-amber-300";
-        roleIcon.textContent = "🔓";
-        roleLabel.textContent = t("roleAdmin");
+        document.getElementById("c-role-icon").textContent = "🔓";
+        document.getElementById("c-role-label").textContent = t("roleAdmin");
       } else {
         roleBtn.className = "tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border shadow-sm bg-slate-800 text-slate-200 border-slate-600";
-        roleIcon.textContent = "🔒";
-        roleLabel.textContent = t("roleRider");
+        document.getElementById("c-role-icon").textContent = "🔒";
+        document.getElementById("c-role-label").textContent = t("roleRider");
       }
 
-      document.getElementById("btn-open-settings").classList.toggle("hidden", !isAdmin);
-      document.getElementById("btn-copy-line-report").classList.toggle("hidden", !isAdmin);
-      document.getElementById("btn-quick-checkin").classList.toggle("hidden", !isAdmin);
-      document.getElementById("btn-report-incident").classList.toggle("hidden", !isAdmin);
-      document.getElementById("rider-readonly-notice").classList.toggle("hidden", isAdmin);
+      document.getElementById("c-btn-open-settings").classList.toggle("hidden", !isAdmin);
+      document.getElementById("c-btn-copy-line-report").classList.toggle("hidden", !isAdmin);
+      document.getElementById("c-btn-quick-checkin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("c-btn-report-incident").classList.toggle("hidden", !isAdmin);
+      document.getElementById("c-rider-readonly-notice").classList.toggle("hidden", isAdmin);
 
-      // Day Tabs
-      const tabsEl = document.getElementById("day-tabs");
-      tabsEl.innerHTML = state.routeData.map(d => {
+      document.getElementById("c-day-tabs").innerHTML = state.routeData.map(d => {
         const active = d.dayId === state.activeDay;
-        const dateStr = state.lang === "zh" ? d.dateZh : d.dateKr;
+        const dateStr = isZh ? d.dateZh : d.dateKr;
         return `
           <button onclick="selectDay(${d.dayId})" class="tap-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${
-            active
-              ? "bg-blue-600 text-white border-blue-500 shadow"
-              : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
-          }">
-            ${d.dayLabel} <span class="font-normal opacity-80">${dateStr}</span>
-          </button>
+            active ? "bg-blue-600 text-white border-blue-500 shadow" : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+          }">${d.dayLabel} <span class="font-normal opacity-80">${dateStr}</span></button>
         `;
       }).join("");
 
-      // Day Summary Card
-      const isZh = state.lang === "zh";
       const leadName = isZh ? dayObj.leadZh : dayObj.leadKr;
       const breakfast = isZh ? dayObj.breakfastZh : dayObj.breakfastKr;
-      document.getElementById("kpi-lead-rider").textContent = `${t("leadPrefix")}${leadName}`;
-      document.getElementById("kpi-distance").textContent = dayObj.distance;
-      document.getElementById("day-badge").textContent = dayObj.dayLabel;
-      document.getElementById("day-date").textContent = isZh ? dayObj.dateZh : dayObj.dateKr;
-      document.getElementById("day-route-title").textContent = isZh ? dayObj.titleZh : dayObj.titleKr;
-      document.getElementById("day-meta").textContent = `${t("leadPrefix")}${leadName}｜${t("breakfastPrefix")}${breakfast}`;
-      document.getElementById("kpi-eta-finish").textContent = sch.finalEta;
-      document.getElementById("progress-counter").textContent = `${sch.doneCount} / ${sch.stops.length}`;
+      document.getElementById("c-kpi-lead-rider").textContent = `${t("leadPrefix")}${leadName}`;
+      document.getElementById("c-kpi-distance").textContent = dayObj.distance;
+      document.getElementById("c-day-badge").textContent = dayObj.dayLabel;
+      document.getElementById("c-day-date").textContent = isZh ? dayObj.dateZh : dayObj.dateKr;
+      document.getElementById("c-day-route-title").textContent = isZh ? dayObj.titleZh : dayObj.titleKr;
+      document.getElementById("c-day-meta").textContent = `${t("leadPrefix")}${leadName}｜${t("breakfastPrefix")}${breakfast}`;
+      document.getElementById("c-kpi-eta-finish").textContent = sch.finalEta;
+      document.getElementById("c-progress-counter").textContent = `${sch.doneCount} / ${sch.stops.length}`;
 
-      // Delay Pill & Sunset Banner
-      const delayPill = document.getElementById("delay-pill");
+      const delayPill = document.getElementById("c-delay-pill");
       if (sch.delayMins > 0) {
         delayPill.className = "px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold";
         delayPill.textContent = t("statusDelay")(sch.delayMins);
@@ -937,22 +1406,20 @@
         delayPill.textContent = t("statusOnTime");
       }
 
-      const sunsetEl = document.getElementById("sunset-banner");
+      const sunsetEl = document.getElementById("c-sunset-banner");
       sunsetEl.textContent = t("sunsetWarning");
       sunsetEl.classList.toggle("hidden", !sch.sunsetRisk);
 
-      renderTimeline(dayObj, sch, isAdmin);
-      renderVans(dayObj, isAdmin);
-      renderIncidents(isAdmin);
-      renderContacts();
+      renderCommandTimeline(dayObj, sch, isAdmin);
+      renderCommandVans(dayObj, isAdmin);
+      renderCommandIncidents(isAdmin);
+      renderCommandContacts();
       applyMobileTabVisibility();
     }
 
-    function renderTimeline(dayObj, sch, isAdmin) {
+    function renderCommandTimeline(dayObj, sch, isAdmin) {
       const isZh = state.lang === "zh";
-      const container = document.getElementById("timeline-list");
-
-      container.innerHTML = sch.stops.map((stop, idx) => {
+      document.getElementById("c-timeline-list").innerHTML = sch.stops.map((stop, idx) => {
         const isDone = stop.isDone;
         const isNext = idx === sch.nextIdx;
         const stopType = isZh ? stop.typeZh : stop.typeKr;
@@ -961,22 +1428,11 @@
         const fieldNote = state.stopNotes[stop.id];
         const mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`;
 
-        const cardBorder = isDone
-          ? "border-emerald-300 bg-emerald-50/40"
-          : isNext
-            ? "border-blue-500 ring-2 ring-blue-100 bg-white"
-            : "border-slate-200 bg-white";
-
-        const badgeColor = isDone
-          ? "bg-emerald-600 text-white"
-          : isNext
-            ? "bg-blue-600 text-white"
-            : "bg-slate-200 text-slate-700";
-
+        const cardBorder = isDone ? "border-emerald-300 bg-emerald-50/40" : isNext ? "border-blue-500 ring-2 ring-blue-100 bg-white" : "border-slate-200 bg-white";
+        const badgeColor = isDone ? "bg-emerald-600 text-white" : isNext ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700";
         const timeLabel = isDone ? t("badgeActual") : (sch.delayMins !== 0 ? t("badgeEst") : t("badgePlanned"));
         const timeColor = isDone ? "text-emerald-700" : (sch.delayMins > 0 ? "text-rose-600" : "text-slate-900");
 
-        // Field Note Yellow Sticky Block (Dual-layer design)
         const fieldNoteHtml = (fieldNote && fieldNote.text) ? `
           <div class="mt-2.5 rounded-xl bg-amber-50 border border-amber-300 p-2.5 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-0.5">
@@ -987,53 +1443,38 @@
           </div>
         ` : "";
 
-        // Action Bar: Admin sees Check-in + Edit Note + Maps + Copy LINE Nav; Rider sees Maps only
         const actionsHtml = isAdmin ? `
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 mt-3">
             <button onclick="openCheckInModal('${stop.id}')" class="tap-btn sm:flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${
-              isDone
-                ? "bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                : isNext
-                  ? "bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
-                  : "bg-slate-800 text-white hover:bg-slate-700"
+              isDone ? "bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50" : isNext ? "bg-blue-600 text-white hover:bg-blue-700 shadow-sm" : "bg-slate-800 text-white hover:bg-slate-700"
             }">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
               ${isDone ? t("btnEditTime") : t("btnCheckIn")}
             </button>
             <button onclick="openNoteModal('${stop.id}')" class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1 border ${
-              fieldNote && fieldNote.text
-                ? "bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200"
-                : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
+              fieldNote && fieldNote.text ? "bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
             }">
-              <span>✏️</span>
-              <span>${fieldNote && fieldNote.text ? t("btnEditNote") : t("btnAddNote")}</span>
+              <span>✏️</span><span>${fieldNote && fieldNote.text ? t("btnEditNote") : t("btnAddNote")}</span>
             </button>
             <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="tap-btn py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               ${t("btnMaps")}
             </a>
             <button onclick="copyStopLineNav('${stop.id}')" class="tap-btn py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1 shadow-sm">
-              <span>📋</span>
-              <span>${t("btnCopyLineNav")}</span>
+              <span>📋</span><span>${t("btnCopyLineNav")}</span>
             </button>
           </div>
         ` : `
           <div class="mt-3">
             <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               Google Maps ${t("btnMaps")}
             </a>
           </div>
         `;
 
         return `
-          <div class="rounded-2xl border ${cardBorder} p-3.5 sm:p-4 shadow-sm transition-all">
+          <div class="rounded-2xl border ${cardBorder} p-3.5 sm:p-4 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2.5 min-w-0">
                 <div class="w-7 h-7 rounded-xl ${badgeColor} text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
@@ -1045,123 +1486,95 @@
                   <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug mt-0.5">${escapeHtml(stopName)}</h4>
                 </div>
               </div>
-
               <div class="text-right shrink-0">
                 <div class="text-[10px] font-bold text-slate-400">${timeLabel}</div>
                 <div class="text-base sm:text-lg font-black ${timeColor} leading-tight">${stop.displayTime}</div>
                 ${stop.stay > 0 ? `<div class="text-[10px] font-semibold text-slate-500">${t("departLabel")(stop.departTime)}</div>` : ""}
               </div>
             </div>
-
-            <!-- Fixed Route / Supply Note -->
             <p class="mt-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 leading-relaxed">${escapeHtml(stopNote)}</p>
-
-            <!-- Dual-Layer Field Note -->
             ${fieldNoteHtml}
-
-            <!-- Actions -->
             ${actionsHtml}
           </div>
         `;
       }).join("");
     }
 
-    function renderVans(dayObj, isAdmin) {
+    function renderCommandVans(dayObj, isAdmin) {
       const isZh = state.lang === "zh";
-      document.getElementById("van1-title").textContent = t("van1Name");
-      document.getElementById("van1-role").textContent = t("van1Role");
-      document.getElementById("van2-title").textContent = t("van2Name");
-      document.getElementById("van2-role").textContent = t("van2Role");
-      document.getElementById("lbl-van1-target").textContent = t("lblVanTarget");
-      document.getElementById("lbl-van2-target").textContent = t("lblVanTarget");
-      document.getElementById("lbl-van2-riders").textContent = t("lblVan2Riders");
-      document.getElementById("lbl-van2-bikes").textContent = t("lblVan2Bikes");
-      document.querySelectorAll(".lbl-nav-short").forEach(el => el.textContent = t("lblNavShort"));
-      document.querySelectorAll(".lbl-unit-person").forEach(el => el.textContent = t("unitPerson"));
-      document.querySelectorAll(".lbl-unit-bike").forEach(el => el.textContent = t("unitBike"));
+      document.getElementById("c-van1-title").textContent = t("van1Name");
+      document.getElementById("c-van1-role").textContent = t("van1Role");
+      document.getElementById("c-van2-title").textContent = t("van2Name");
+      document.getElementById("c-van2-role").textContent = t("van2Role");
+      document.getElementById("c-lbl-van1-target").textContent = t("lblVanTarget");
+      document.getElementById("c-lbl-van2-target").textContent = t("lblVanTarget");
+      document.getElementById("c-lbl-van2-riders").textContent = t("lblVan2Riders");
+      document.getElementById("c-lbl-van2-bikes").textContent = t("lblVan2Bikes");
+      document.querySelectorAll(".c-lbl-nav-short").forEach(el => el.textContent = t("lblNavShort"));
+      document.querySelectorAll(".c-lbl-unit-person").forEach(el => el.textContent = t("unitPerson"));
+      document.querySelectorAll(".c-lbl-unit-bike").forEach(el => el.textContent = t("unitBike"));
 
-      // Populate stop dropdowns for current day
       const optionsHtml = dayObj.stops.map((s, idx) =>
         `<option value="${s.id}">${idx + 1}. ${escapeHtml(isZh ? s.nameZh : s.nameKr)}</option>`
       ).join("");
-
-      const v1Sel = document.getElementById("van1-stop-select");
-      const v2Sel = document.getElementById("van2-stop-select");
+      const v1Sel = document.getElementById("c-van1-stop-select");
+      const v2Sel = document.getElementById("c-van2-stop-select");
       v1Sel.innerHTML = optionsHtml;
       v2Sel.innerHTML = optionsHtml;
 
-      // Ensure selected stop belongs to current day
-      if (!dayObj.stops.some(s => s.id === state.vans.van1.stopId)) {
-        state.vans.van1.stopId = dayObj.stops[Math.min(1, dayObj.stops.length - 1)].id;
-      }
-      if (!dayObj.stops.some(s => s.id === state.vans.van2.stopId)) {
-        state.vans.van2.stopId = dayObj.stops[Math.min(1, dayObj.stops.length - 1)].id;
-      }
+      if (!dayObj.stops.some(s => s.id === state.vans.van1.stopId)) state.vans.van1.stopId = dayObj.stops[Math.min(1, dayObj.stops.length - 1)].id;
+      if (!dayObj.stops.some(s => s.id === state.vans.van2.stopId)) state.vans.van2.stopId = dayObj.stops[Math.min(1, dayObj.stops.length - 1)].id;
       v1Sel.value = state.vans.van1.stopId;
       v2Sel.value = state.vans.van2.stopId;
       v1Sel.disabled = !isAdmin;
       v2Sel.disabled = !isAdmin;
 
-      // Badges
-      document.getElementById("van1-status-badge").textContent = t("vanStatus")[state.vans.van1.status] || state.vans.van1.status;
-      document.getElementById("van2-status-badge").textContent = t("vanStatus")[state.vans.van2.status] || state.vans.van2.status;
+      document.getElementById("c-van1-status-badge").textContent = t("vanStatus")[state.vans.van1.status] || state.vans.van1.status;
+      document.getElementById("c-van2-status-badge").textContent = t("vanStatus")[state.vans.van2.status] || state.vans.van2.status;
+      document.getElementById("c-van2-riders-count").textContent = state.vans.van2.riders;
+      document.getElementById("c-van2-bikes-count").textContent = state.vans.van2.bikes;
 
-      // Counters
-      document.getElementById("van2-riders-count").textContent = state.vans.van2.riders;
-      document.getElementById("van2-bikes-count").textContent = state.vans.van2.bikes;
+      document.getElementById("c-van1-admin-controls").classList.toggle("hidden", !isAdmin);
+      document.getElementById("c-van2-admin-controls").classList.toggle("hidden", !isAdmin);
+      document.querySelectorAll(".c-van2-counter-btns").forEach(el => el.classList.toggle("hidden", !isAdmin));
 
-      // Admin controls visibility
-      document.getElementById("van1-admin-controls").classList.toggle("hidden", !isAdmin);
-      document.getElementById("van2-admin-controls").classList.toggle("hidden", !isAdmin);
-      document.querySelectorAll(".van2-counter-btns").forEach(el => el.classList.toggle("hidden", !isAdmin));
-
-      // Highlight active status buttons
-      document.querySelectorAll(".van1-st-btn").forEach(btn => {
+      document.querySelectorAll(".c-van1-st-btn").forEach(btn => {
         const st = btn.getAttribute("data-st");
         btn.textContent = t("vanStatus")[st];
-        const active = state.vans.van1.status === st;
-        btn.className = `van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border ${
-          active ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        btn.className = `c-van1-st-btn tap-btn py-2 rounded-xl text-xs font-bold border ${
+          state.vans.van1.status === st ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
         }`;
       });
-      document.querySelectorAll(".van2-st-btn").forEach(btn => {
+      document.querySelectorAll(".c-van2-st-btn").forEach(btn => {
         const st = btn.getAttribute("data-st");
         btn.textContent = t("vanStatus")[st];
-        const active = state.vans.van2.status === st;
-        btn.className = `van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border ${
-          active ? "bg-amber-600 text-white border-amber-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        btn.className = `c-van2-st-btn tap-btn py-2 rounded-xl text-xs font-bold border ${
+          state.vans.van2.status === st ? "bg-amber-600 text-white border-amber-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
         }`;
       });
     }
 
-    function renderIncidents(isAdmin) {
+    function renderCommandIncidents(isAdmin) {
       const isZh = state.lang === "zh";
-      const listEl = document.getElementById("incident-list");
+      const listEl = document.getElementById("c-incident-list");
       const dayIncs = state.incidents.filter(i => i.dayId === state.activeDay);
       const openCount = dayIncs.filter(i => !i.resolved).length;
-
-      const mobBadge = document.getElementById("mob-inc-badge");
-      if (openCount > 0) {
-        mobBadge.textContent = openCount;
-        mobBadge.classList.remove("hidden");
-      } else {
-        mobBadge.classList.add("hidden");
-      }
+      const mobBadge = document.getElementById("c-mob-inc-badge");
+      if (openCount > 0) { mobBadge.textContent = openCount; mobBadge.classList.remove("hidden"); }
+      else { mobBadge.classList.add("hidden"); }
 
       if (!dayIncs.length) {
         listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">${t("noIncidents")}</div>`;
         return;
       }
-
       listEl.innerHTML = dayIncs.map(inc => {
         const typeObj = t("incTypes").find(x => x.id === inc.type) || t("incTypes")[4];
-        const typeLbl = isZh ? typeObj.zh : typeObj.kr;
         return `
           <div class="rounded-xl border p-3 ${inc.resolved ? "bg-slate-50 border-slate-200 opacity-75" : "bg-rose-50/70 border-rose-200"}">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-extrabold ${inc.resolved ? "text-slate-600 line-through" : "text-rose-800"}">${typeLbl}</span>
+                  <span class="text-xs font-extrabold ${inc.resolved ? "text-slate-600 line-through" : "text-rose-800"}">${isZh ? typeObj.zh : typeObj.kr}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${inc.resolved ? "bg-emerald-100 text-emerald-800" : "bg-rose-200 text-rose-900"}">${inc.resolved ? t("incResolved") : t("incOpen")}</span>
                 </div>
                 <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${inc.time}｜${escapeHtml(inc.stopName)}</div>
@@ -1169,9 +1582,7 @@
               </div>
               ${isAdmin ? `
                 <div class="flex flex-col gap-1 shrink-0">
-                  <button onclick="toggleIncidentResolved('${inc.id}')" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-extrabold ${inc.resolved ? "bg-slate-200 text-slate-600" : "bg-emerald-600 text-white"}">
-                    ${inc.resolved ? "↩" : t("incMarkDone")}
-                  </button>
+                  <button onclick="toggleIncidentResolved('${inc.id}')" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-extrabold ${inc.resolved ? "bg-slate-200 text-slate-600" : "bg-emerald-600 text-white"}">${inc.resolved ? "↩" : t("incMarkDone")}</button>
                   <button onclick="deleteIncident('${inc.id}')" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-400 hover:text-rose-600">✕</button>
                 </div>
               ` : ""}
@@ -1181,10 +1592,9 @@
       }).join("");
     }
 
-    function renderContacts() {
+    function renderCommandContacts() {
       const isZh = state.lang === "zh";
-      const listEl = document.getElementById("contacts-list");
-      listEl.innerHTML = state.contacts.map(c => `
+      document.getElementById("c-contacts-list").innerHTML = state.contacts.map(c => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${c.urgent ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"}">
           <div class="min-w-0">
             <div class="text-xs font-extrabold ${c.urgent ? "text-rose-800" : "text-slate-800"} truncate">${escapeHtml(isZh ? c.nameZh : c.nameKr)}</div>
@@ -1197,14 +1607,47 @@
       `).join("");
     }
 
+    function switchMobileTab(tab) {
+      state.mobileTab = tab;
+      applyMobileTabVisibility();
+    }
+
+    function applyMobileTabVisibility() {
+      if (state.currentView !== "command") return;
+      const isDesktop = window.innerWidth >= 1024;
+      const pTime = document.getElementById("c-panel-timeline");
+      const pVans = document.getElementById("c-panel-vans");
+      const pInc = document.getElementById("c-panel-incidents");
+      if (isDesktop) {
+        pTime.classList.remove("hidden");
+        pVans.classList.remove("hidden");
+        pInc.classList.remove("hidden");
+        return;
+      }
+      pTime.classList.toggle("hidden", state.mobileTab !== "timeline");
+      pVans.classList.toggle("hidden", state.mobileTab !== "vans");
+      pInc.classList.toggle("hidden", state.mobileTab !== "incidents");
+      ["timeline", "vans", "incidents"].forEach(k => {
+        const btn = document.getElementById(`c-mob-tab-${k}`);
+        if (state.mobileTab === k) {
+          btn.classList.add("text-blue-600", "font-extrabold");
+          btn.classList.remove("text-slate-500", "font-bold");
+        } else {
+          btn.classList.remove("text-blue-600", "font-extrabold");
+          btn.classList.add("text-slate-500", "font-bold");
+        }
+      });
+    }
+    window.addEventListener("resize", applyMobileTabVisibility);
+
     // =========================================================================
-    // 6. INTERACTIONS: ROLE, LANGUAGE, DAY, MOBILE TABS
+    // 8. ADMIN AUTH, CHECK-IN, NOTES, VANS, INCIDENTS, LINE COPY, SETTINGS
     // =========================================================================
     function handleRoleClick() {
       if (state.role === "admin") {
         state.role = "rider";
         saveState();
-        renderAll();
+        renderCommand();
         showToast(t("toastLocked"));
       } else {
         document.getElementById("pin-input").value = "";
@@ -1215,83 +1658,26 @@
     }
 
     function verifyPin() {
-      const val = document.getElementById("pin-input").value.trim();
-      if (val === String(state.pin)) {
+      if (document.getElementById("pin-input").value.trim() === String(state.pin)) {
         state.role = "admin";
         closeModal("modal-pin");
         saveState();
-        renderAll();
+        renderCommand();
         showToast(t("toastUnlocked"));
       } else {
         document.getElementById("pin-error").classList.remove("hidden");
       }
     }
 
-    function toggleLanguage() {
-      state.lang = state.lang === "zh" ? "kr" : "zh";
-      saveState();
-      renderAll();
-    }
-
-    function selectDay(dayId) {
-      state.activeDay = dayId;
-      saveState();
-      renderAll();
-    }
-
-    function switchMobileTab(tab) {
-      state.mobileTab = tab;
-      applyMobileTabVisibility();
-    }
-
-    function applyMobileTabVisibility() {
-      const isDesktop = window.innerWidth >= 1024;
-      const pTime = document.getElementById("panel-timeline");
-      const pVans = document.getElementById("panel-vans");
-      const pInc = document.getElementById("panel-incidents");
-
-      if (isDesktop) {
-        pTime.classList.remove("hidden");
-        pVans.classList.remove("hidden");
-        pInc.classList.remove("hidden");
-        return;
-      }
-
-      pTime.classList.toggle("hidden", state.mobileTab !== "timeline");
-      pVans.classList.toggle("hidden", state.mobileTab !== "vans");
-      pInc.classList.toggle("hidden", state.mobileTab !== "incidents");
-
-      ["timeline", "vans", "incidents"].forEach(k => {
-        const btn = document.getElementById(`mob-tab-${k}`);
-        if (state.mobileTab === k) {
-          btn.classList.add("text-blue-600", "font-extrabold");
-          btn.classList.remove("text-slate-500", "font-bold");
-        } else {
-          btn.classList.remove("text-blue-600", "font-extrabold");
-          btn.classList.add("text-slate-500", "font-bold");
-        }
-      });
-    }
-
-    window.addEventListener("resize", applyMobileTabVisibility);
-
-    // =========================================================================
-    // 7. CHECK-IN, FIELD NOTE & VAN ACTIONS
-    // =========================================================================
     function openNextCheckIn() {
-      const dayObj = getActiveDayObj();
-      const sch = computeDaySchedule(dayObj);
-      if (sch.nextIdx === -1) {
-        showToast(t("toastAllDone"));
-        return;
-      }
+      const sch = computeDaySchedule(getActiveDayObj());
+      if (sch.nextIdx === -1) { showToast(t("toastAllDone")); return; }
       openCheckInModal(sch.stops[sch.nextIdx].id);
     }
 
     function openCheckInModal(stopId) {
       if (state.role !== "admin") return;
-      const dayObj = getActiveDayObj();
-      const stop = dayObj.stops.find(s => s.id === stopId);
+      const stop = getActiveDayObj().stops.find(s => s.id === stopId);
       if (!stop) return;
       activeCheckInStopId = stopId;
       const isZh = state.lang === "zh";
@@ -1302,41 +1688,26 @@
       openModal("modal-checkin");
     }
 
-    function setCheckInNow() {
-      document.getElementById("ci-time-input").value = getNowHHMM();
-    }
-
+    function setCheckInNow() { document.getElementById("ci-time-input").value = getNowHHMM(); }
     function setCheckInOffset(offsetMins) {
-      const dayObj = getActiveDayObj();
-      const stop = dayObj.stops.find(s => s.id === activeCheckInStopId);
-      if (!stop) return;
-      document.getElementById("ci-time-input").value = toHHMM(toMins(stop.planned) + offsetMins);
+      const stop = getActiveDayObj().stops.find(s => s.id === activeCheckInStopId);
+      if (stop) document.getElementById("ci-time-input").value = toHHMM(toMins(stop.planned) + offsetMins);
     }
-
     function saveStopCheckIn() {
-      if (!activeCheckInStopId) return;
       const val = document.getElementById("ci-time-input").value;
-      if (!val) return;
+      if (!activeCheckInStopId || !val) return;
       state.checkIns[activeCheckInStopId] = val;
-      saveState();
-      closeModal("modal-checkin");
-      renderAll();
-      showToast(t("toastSaved"));
+      saveState(); closeModal("modal-checkin"); renderCommand(); showToast(t("toastSaved"));
     }
-
     function clearStopCheckIn() {
       if (!activeCheckInStopId) return;
       delete state.checkIns[activeCheckInStopId];
-      saveState();
-      closeModal("modal-checkin");
-      renderAll();
-      showToast(t("toastSaved"));
+      saveState(); closeModal("modal-checkin"); renderCommand(); showToast(t("toastSaved"));
     }
 
     function openNoteModal(stopId) {
       if (state.role !== "admin") return;
-      const dayObj = getActiveDayObj();
-      const stop = dayObj.stops.find(s => s.id === stopId);
+      const stop = getActiveDayObj().stops.find(s => s.id === stopId);
       if (!stop) return;
       activeNoteStopId = stopId;
       const isZh = state.lang === "zh";
@@ -1350,57 +1721,26 @@
     function saveStopNote() {
       if (!activeNoteStopId) return;
       const txt = document.getElementById("note-textarea").value.trim();
-      if (txt) {
-        state.stopNotes[activeNoteStopId] = { text: txt, updatedAt: getNowHHMM() };
-      } else {
-        delete state.stopNotes[activeNoteStopId];
-      }
-      saveState();
-      closeModal("modal-note");
-      renderAll();
-      showToast(t("toastSaved"));
+      if (txt) state.stopNotes[activeNoteStopId] = { text: txt, updatedAt: getNowHHMM() };
+      else delete state.stopNotes[activeNoteStopId];
+      saveState(); closeModal("modal-note"); renderCommand(); showToast(t("toastSaved"));
     }
 
     function clearStopNote() {
       if (!activeNoteStopId) return;
       delete state.stopNotes[activeNoteStopId];
-      saveState();
-      closeModal("modal-note");
-      renderAll();
-      showToast(t("toastSaved"));
+      saveState(); closeModal("modal-note"); renderCommand(); showToast(t("toastSaved"));
     }
 
-    function updateVanStop(vanKey, stopId) {
-      if (state.role !== "admin") return;
-      state.vans[vanKey].stopId = stopId;
-      saveState();
-      renderAll();
-    }
-
-    function setVanStatus(vanKey, status) {
-      if (state.role !== "admin") return;
-      state.vans[vanKey].status = status;
-      saveState();
-      renderAll();
-    }
-
-    function adjustVan2Counter(field, delta) {
-      if (state.role !== "admin") return;
-      state.vans.van2[field] = Math.max(0, (state.vans.van2[field] || 0) + delta);
-      saveState();
-      renderAll();
-    }
-
+    function updateVanStop(vanKey, stopId) { if (state.role !== "admin") return; state.vans[vanKey].stopId = stopId; saveState(); renderCommand(); }
+    function setVanStatus(vanKey, status) { if (state.role !== "admin") return; state.vans[vanKey].status = status; saveState(); renderCommand(); }
+    function adjustVan2Counter(field, delta) { if (state.role !== "admin") return; state.vans.van2[field] = Math.max(0, (state.vans.van2[field] || 0) + delta); saveState(); renderCommand(); }
     function navigateVan(vanKey) {
       const dayObj = getActiveDayObj();
       const stop = dayObj.stops.find(s => s.id === state.vans[vanKey].stopId) || dayObj.stops[0];
-      if (!stop) return;
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`, "_blank", "noopener,noreferrer");
+      if (stop) window.open(`https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`, "_blank", "noopener,noreferrer");
     }
 
-    // =========================================================================
-    // 8. INCIDENT MODAL & ACTIONS
-    // =========================================================================
     function openIncidentModal() {
       if (state.role !== "admin") return;
       const isZh = state.lang === "zh";
@@ -1412,11 +1752,9 @@
       document.getElementById("inc-note-input").placeholder = t("incPlaceholder");
       document.getElementById("inc-btn-submit").textContent = t("incSubmit");
       document.getElementById("inc-note-input").value = "";
-
       document.getElementById("inc-stop-select").innerHTML = dayObj.stops.map((s, idx) =>
         `<option value="${escapeHtml(isZh ? s.nameZh : s.nameKr)}">${idx + 1}. ${escapeHtml(isZh ? s.nameZh : s.nameKr)}</option>`
       ).join("");
-
       selectedIncType = "flat";
       renderIncTypeButtons();
       openModal("modal-incident");
@@ -1424,64 +1762,40 @@
 
     function renderIncTypeButtons() {
       const isZh = state.lang === "zh";
-      document.getElementById("inc-type-grid").innerHTML = t("incTypes").map(tp => {
-        const active = selectedIncType === tp.id;
-        return `
-          <button type="button" onclick="selectIncType('${tp.id}')" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold border text-left ${
-            active ? "bg-rose-600 text-white border-rose-600" : "bg-slate-50 text-slate-700 border-slate-200"
-          }">${isZh ? tp.zh : tp.kr}</button>
-        `;
-      }).join("");
+      document.getElementById("inc-type-grid").innerHTML = t("incTypes").map(tp => `
+        <button type="button" onclick="selectIncType('${tp.id}')" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold border text-left ${
+          selectedIncType === tp.id ? "bg-rose-600 text-white border-rose-600" : "bg-slate-50 text-slate-700 border-slate-200"
+        }">${isZh ? tp.zh : tp.kr}</button>
+      `).join("");
     }
-
-    function selectIncType(id) {
-      selectedIncType = id;
-      renderIncTypeButtons();
-    }
-
+    function selectIncType(id) { selectedIncType = id; renderIncTypeButtons(); }
     function submitIncident() {
-      const stopName = document.getElementById("inc-stop-select").value;
-      const note = document.getElementById("inc-note-input").value.trim();
       state.incidents.unshift({
-        id: "inc_" + Date.now(),
-        dayId: state.activeDay,
-        type: selectedIncType,
-        stopName,
-        note,
-        time: getNowHHMM(),
-        resolved: false
+        id: "inc_" + Date.now(), dayId: state.activeDay, type: selectedIncType,
+        stopName: document.getElementById("inc-stop-select").value,
+        note: document.getElementById("inc-note-input").value.trim(),
+        time: getNowHHMM(), resolved: false
       });
-      saveState();
-      closeModal("modal-incident");
-      renderAll();
-      showToast(t("toastSaved"));
+      saveState(); closeModal("modal-incident"); renderCommand(); showToast(t("toastSaved"));
     }
-
     function toggleIncidentResolved(id) {
       if (state.role !== "admin") return;
       const item = state.incidents.find(i => i.id === id);
       if (item) item.resolved = !item.resolved;
-      saveState();
-      renderAll();
+      saveState(); renderCommand();
     }
-
     function deleteIncident(id) {
       if (state.role !== "admin") return;
       state.incidents = state.incidents.filter(i => i.id !== id);
-      saveState();
-      renderAll();
+      saveState(); renderCommand();
     }
 
-    // =========================================================================
-    // 9. ONE-CLICK COPY LINE NAVIGATION & BATTLE REPORT
-    // =========================================================================
     function copyStopLineNav(stopId) {
       const dayObj = getActiveDayObj();
       const sch = computeDaySchedule(dayObj);
       const idx = sch.stops.findIndex(s => s.id === stopId);
       const stop = sch.stops[idx];
       if (!stop) return;
-
       const isZh = state.lang === "zh";
       const stopName = isZh ? stop.nameZh : stop.nameKr;
       const stopType = isZh ? stop.typeZh : stop.typeKr;
@@ -1490,28 +1804,26 @@
       const fieldNote = state.stopNotes[stop.id];
       const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`;
 
-      const lines = [];
-      if (isZh) {
-        lines.push(`📍【PEACE ROAD 導航指引】${dayObj.dayLabel} (${dayObj.dateZh})`);
-        lines.push(`🏁 第 ${idx + 1} 站｜${stopType}：${stopName}`);
-        lines.push(`🚴 領騎：${leadName}`);
-        lines.push(`⏰ 預計時間：${stop.displayTime}${stop.stay > 0 ? `（停留 ${stop.stay} 分 → ${stop.departTime} 出發）` : ""}`);
-        lines.push(`🧭 GPS 座標：${stop.lat}, ${stop.lng}`);
-        if (stopNote) lines.push(`📝 說明：${stopNote}`);
-        if (fieldNote && fieldNote.text) lines.push(`📌 總控現場註記：${fieldNote.text} (${fieldNote.updatedAt})`);
-        lines.push(`🗺️ Google Maps 一鍵導航：\n${navUrl}`);
-      } else {
-        lines.push(`📍 [PEACE ROAD 길안내] ${dayObj.dayLabel} (${dayObj.dateKr})`);
-        lines.push(`🏁 ${idx + 1}번 지점 | ${stopType}: ${stopName}`);
-        lines.push(`🚴 리드: ${leadName}`);
-        lines.push(`⏰ 예상 시간: ${stop.displayTime}${stop.stay > 0 ? ` (${stop.stay}분 휴식 → ${stop.departTime} 출발)` : ""}`);
-        lines.push(`🧭 GPS 좌표: ${stop.lat}, ${stop.lng}`);
-        if (stopNote) lines.push(`📝 안내: ${stopNote}`);
-        if (fieldNote && fieldNote.text) lines.push(`📌 총괄 현장 공지: ${fieldNote.text} (${fieldNote.updatedAt})`);
-        lines.push(`🗺️ Google Maps 바로가기:\n${navUrl}`);
-      }
-
-      copyTextToClipboard(lines.join("\n"), t("lineNavCopied")(stopName));
+      const lines = isZh ? [
+        `📍【PEACE ROAD 導航指引】${dayObj.dayLabel} (${dayObj.dateZh})`,
+        `🏁 第 ${idx + 1} 站｜${stopType}：${stopName}`,
+        `🚴 領騎：${leadName}`,
+        `⏰ 預計時間：${stop.displayTime}${stop.stay > 0 ? `（停留 ${stop.stay} 分 → ${stop.departTime} 出發）` : ""}`,
+        `🧭 GPS 座標：${stop.lat}, ${stop.lng}`,
+        stopNote ? `📝 說明：${stopNote}` : null,
+        (fieldNote && fieldNote.text) ? `📌 總控現場註記：${fieldNote.text} (${fieldNote.updatedAt})` : null,
+        `🗺️ Google Maps 一鍵導航：\n${navUrl}`
+      ] : [
+        `📍 [PEACE ROAD 길안내] ${dayObj.dayLabel} (${dayObj.dateKr})`,
+        `🏁 ${idx + 1}번 지점 | ${stopType}: ${stopName}`,
+        `🚴 리드: ${leadName}`,
+        `⏰ 예상 시간: ${stop.displayTime}${stop.stay > 0 ? ` (${stop.stay}분 휴식 → ${stop.departTime} 출발)` : ""}`,
+        `🧭 GPS 좌표: ${stop.lat}, ${stop.lng}`,
+        stopNote ? `📝 안내: ${stopNote}` : null,
+        (fieldNote && fieldNote.text) ? `📌 총괄 현장 공지: ${fieldNote.text} (${fieldNote.updatedAt})` : null,
+        `🗺️ Google Maps 바로가기:\n${navUrl}`
+      ];
+      copyTextToClipboard(lines.filter(Boolean).join("\n"), t("lineNavCopied")(stopName));
     }
 
     function copyLineReport() {
@@ -1533,14 +1845,8 @@
         lines.push(`⏱️ 狀態：${sch.delayMins > 0 ? `延誤 ${sch.delayMins} 分` : sch.delayMins < 0 ? `超前 ${Math.abs(sch.delayMins)} 分` : "準時"}｜預計抵終點：${sch.finalEta}`);
         lines.push(`🚐 1號前導車：${v1Status} → ${v1Stop.nameZh}`);
         lines.push(`🚐 2號保母車：${v2Status} → ${v2Stop.nameZh}（收容學生 ${state.vans.van2.riders} 人／故障車 ${state.vans.van2.bikes} 台）`);
-        if (dayNotes.length) {
-          lines.push(`\n📌 總控現場註記：`);
-          dayNotes.forEach(s => lines.push(`• ${s.nameZh}：${state.stopNotes[s.id].text}`));
-        }
-        if (openIncs.length) {
-          lines.push(`\n🚨 處理中狀況：`);
-          openIncs.forEach(i => lines.push(`• [${i.time}] ${i.stopName} - ${i.note || i.type}`));
-        }
+        if (dayNotes.length) { lines.push(`\n📌 總控現場註記：`); dayNotes.forEach(s => lines.push(`• ${s.nameZh}：${state.stopNotes[s.id].text}`)); }
+        if (openIncs.length) { lines.push(`\n🚨 處理中狀況：`); openIncs.forEach(i => lines.push(`• [${i.time}] ${i.stopName} - ${i.note || i.type}`)); }
       } else {
         lines.push(`🚴 [PEACE ROAD 2027 실시간 현황] ${dayObj.dayLabel} (${dayObj.dateKr})`);
         lines.push(`📍 코스: ${dayObj.titleKr}`);
@@ -1548,16 +1854,9 @@
         lines.push(`⏱️ 상태: ${sch.delayMins > 0 ? `${sch.delayMins}분 지연` : sch.delayMins < 0 ? `${Math.abs(sch.delayMins)}분 조기` : "정시"} | 도착 예정: ${sch.finalEta}`);
         lines.push(`🚐 1호 선도차: ${v1Status} → ${v1Stop.nameKr}`);
         lines.push(`🚐 2호 보모차: ${v2Status} → ${v2Stop.nameKr} (탑승 학생 ${state.vans.van2.riders}명 / 고장 자전거 ${state.vans.van2.bikes}대)`);
-        if (dayNotes.length) {
-          lines.push(`\n📌 총괄 현장 공지:`);
-          dayNotes.forEach(s => lines.push(`• ${s.nameKr}: ${state.stopNotes[s.id].text}`));
-        }
-        if (openIncs.length) {
-          lines.push(`\n🚨 처리 중 상황:`);
-          openIncs.forEach(i => lines.push(`• [${i.time}] ${i.stopName} - ${i.note || i.type}`));
-        }
+        if (dayNotes.length) { lines.push(`\n📌 총괄 현장 공지:`); dayNotes.forEach(s => lines.push(`• ${s.nameKr}: ${state.stopNotes[s.id].text}`)); }
+        if (openIncs.length) { lines.push(`\n🚨 처리 중 상황:`); openIncs.forEach(i => lines.push(`• [${i.time}] ${i.stopName} - ${i.note || i.type}`)); }
       }
-
       copyTextToClipboard(lines.join("\n"), t("lineReportCopied"));
     }
 
@@ -1571,15 +1870,13 @@
       try {
         document.execCommand("copy");
         showToast(toastMsg);
-      } catch (err) {
+      } catch (e) {
         showToast("複製失敗，請手動選取");
       }
       document.body.removeChild(ta);
     }
 
-    // =========================================================================
-    // 10. ADMIN SETTINGS CENTER (4 TABS)
-    // =========================================================================
+    // Settings Center (4 Tabs)
     function openSettingsModal() {
       if (state.role !== "admin") return;
       activeSettingsTab = "days";
@@ -1600,28 +1897,15 @@
 
     function renderSettingsTab() {
       const body = document.getElementById("settings-body");
-
       if (activeSettingsTab === "days") {
         body.innerHTML = state.routeData.map((d, idx) => `
           <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 space-y-2.5">
             <div class="font-extrabold text-sm text-blue-800">${d.dayLabel}（${d.dateZh}）</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">領騎員（中文）</label>
-                <input value="${escapeHtml(d.leadZh)}" onchange="updateDayField(${idx}, 'leadZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">領騎員（韓文）</label>
-                <input value="${escapeHtml(d.leadKr)}" onchange="updateDayField(${idx}, 'leadKr', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">早餐安排（中文）</label>
-                <input value="${escapeHtml(d.breakfastZh)}" onchange="updateDayField(${idx}, 'breakfastZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">總里程</label>
-                <input value="${escapeHtml(d.distance)}" onchange="updateDayField(${idx}, 'distance', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
-              </div>
+              <div><label class="block text-[11px] font-bold text-slate-500 mb-1">領騎員（中文）</label><input value="${escapeHtml(d.leadZh)}" onchange="updateDayField(${idx}, 'leadZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-500 mb-1">領騎員（韓文）</label><input value="${escapeHtml(d.leadKr)}" onchange="updateDayField(${idx}, 'leadKr', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-500 mb-1">早餐安排（中文）</label><input value="${escapeHtml(d.breakfastZh)}" onchange="updateDayField(${idx}, 'breakfastZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-500 mb-1">總里程</label><input value="${escapeHtml(d.distance)}" onchange="updateDayField(${idx}, 'distance', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" /></div>
             </div>
           </div>
         `).join("");
@@ -1639,19 +1923,10 @@
               <div class="rounded-xl border border-slate-200 p-3 bg-slate-50 space-y-2">
                 <div class="text-xs font-extrabold text-slate-800">${sIdx + 1}. ${escapeHtml(s.nameZh)}</div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-500">原訂時間</label>
-                    <input type="time" value="${s.planned}" onchange="updateStopField(${sIdx}, 'planned', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-500">停留分鐘</label>
-                    <input type="number" min="0" value="${s.stay}" onchange="updateStopField(${sIdx}, 'stay', Number(this.value))" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold" />
-                  </div>
+                  <div><label class="block text-[10px] font-bold text-slate-500">原訂時間</label><input type="time" value="${s.planned}" onchange="updateStopField(${sIdx}, 'planned', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold" /></div>
+                  <div><label class="block text-[10px] font-bold text-slate-500">停留分鐘</label><input type="number" min="0" value="${s.stay}" onchange="updateStopField(${sIdx}, 'stay', Number(this.value))" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold" /></div>
                 </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-500">固定路線／補給說明（中文）</label>
-                  <input value="${escapeHtml(s.noteZh)}" onchange="updateStopField(${sIdx}, 'noteZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-                </div>
+                <div><label class="block text-[10px] font-bold text-slate-500">固定路線／補給說明（中文）</label><input value="${escapeHtml(s.noteZh)}" onchange="updateStopField(${sIdx}, 'noteZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
               </div>
             `).join("")}
           </div>
@@ -1659,21 +1934,12 @@
       } else if (activeSettingsTab === "contacts") {
         body.innerHTML = state.contacts.map((c, idx) => `
           <div class="rounded-xl border border-slate-200 p-3 bg-slate-50 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500">聯絡人（中文）</label>
-              <input value="${escapeHtml(c.nameZh)}" onchange="updateContactField(${idx}, 'nameZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500">聯絡人（韓文）</label>
-              <input value="${escapeHtml(c.nameKr)}" onchange="updateContactField(${idx}, 'nameKr', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500">電話號碼</label>
-              <input value="${escapeHtml(c.phone)}" onchange="updateContactField(${idx}, 'phone', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold" />
-            </div>
+            <div><label class="block text-[10px] font-bold text-slate-500">聯絡人（中文）</label><input value="${escapeHtml(c.nameZh)}" onchange="updateContactField(${idx}, 'nameZh', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500">聯絡人（韓文）</label><input value="${escapeHtml(c.nameKr)}" onchange="updateContactField(${idx}, 'nameKr', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500">電話號碼</label><input value="${escapeHtml(c.phone)}" onchange="updateContactField(${idx}, 'phone', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold" /></div>
           </div>
         `).join("");
-      } else if (activeSettingsTab === "system") {
+      } else {
         body.innerHTML = `
           <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2">
             <div class="text-xs font-extrabold text-slate-800">🔐 修改總控解鎖密碼（目前：${escapeHtml(state.pin)}）</div>
@@ -1682,10 +1948,8 @@
               <button onclick="changeAdminPin()" class="tap-btn px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-extrabold">更新密碼</button>
             </div>
           </div>
-
           <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2.5">
             <div class="text-xs font-extrabold text-slate-800">💾 匯出／匯入設定檔（JSON 跨裝置同步）</div>
-            <p class="text-[11px] text-slate-500">總控於筆電修改完領騎、註記與聯絡簿後，可匯出 JSON 傳給其他工作人員匯入。</p>
             <div class="flex flex-wrap gap-2">
               <button onclick="exportJsonBackup()" class="tap-btn px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">⬇ 匯出 JSON 設定檔</button>
               <label class="tap-btn px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
@@ -1694,48 +1958,22 @@
               </label>
             </div>
           </div>
-
           <div class="rounded-xl border border-rose-200 p-4 bg-rose-50 space-y-2">
             <div class="text-xs font-extrabold text-rose-800">⚠️ 重置所有打卡與演練資料</div>
-            <p class="text-[11px] text-rose-700">點擊兩下按鈕將清空所有打卡紀錄、現場註記與突發狀況，恢復為 2027 原始預設行程。</p>
-            <button id="btn-reset-all" onclick="handleResetClick()" class="tap-btn px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-extrabold">重置為原始預設值</button>
+            <button id="btn-reset-all" onclick="handleCmdResetClick()" class="tap-btn px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-extrabold">重置為原始預設值</button>
           </div>
         `;
       }
     }
 
-    function updateDayField(dayIdx, field, val) {
-      state.routeData[dayIdx][field] = val;
-      saveState();
-      renderAll();
-      showToast(t("toastSaved"));
-    }
-
-    function updateStopField(stopIdx, field, val) {
-      const dayObj = getActiveDayObj();
-      dayObj.stops[stopIdx][field] = val;
-      saveState();
-      renderAll();
-      showToast(t("toastSaved"));
-    }
-
-    function updateContactField(cIdx, field, val) {
-      state.contacts[cIdx][field] = val;
-      saveState();
-      renderAll();
-      showToast(t("toastSaved"));
-    }
+    function updateDayField(dayIdx, field, val) { state.routeData[dayIdx][field] = val; saveState(); renderCommand(); showToast(t("toastSaved")); }
+    function updateStopField(stopIdx, field, val) { getActiveDayObj().stops[stopIdx][field] = val; saveState(); renderCommand(); showToast(t("toastSaved")); }
+    function updateContactField(cIdx, field, val) { state.contacts[cIdx][field] = val; saveState(); renderCommand(); showToast(t("toastSaved")); }
 
     function changeAdminPin() {
       const val = document.getElementById("new-pin-input").value.trim();
-      if (val.length < 4) {
-        showToast("密碼至少需 4 位字元");
-        return;
-      }
-      state.pin = val;
-      saveState();
-      renderSettingsTab();
-      showToast("✅ 總控密碼已更新");
+      if (val.length < 4) { showToast("密碼至少需 4 位字元"); return; }
+      state.pin = val; saveState(); renderSettingsTab(); showToast("✅ 總控密碼已更新");
     }
 
     function exportJsonBackup() {
@@ -1756,12 +1994,9 @@
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!parsed.routeData) throw new Error("Invalid format");
-          state = { ...state, ...parsed, role: "admin" };
-          saveState();
-          renderAll();
-          renderSettingsTab();
-          showToast("✅ 已成功匯入設定檔！");
+          if (!parsed.routeData) throw new Error("Invalid");
+          state = { ...state, ...parsed, currentView: "command", role: "admin" };
+          saveState(); renderCommand(); renderSettingsTab(); showToast("✅ 已成功匯入設定檔！");
         } catch (err) {
           showToast("❌ 匯入失敗：檔案格式錯誤");
         }
@@ -1769,45 +2004,31 @@
       reader.readAsText(file);
     }
 
-    let resetArmed = false;
-    function handleResetClick() {
+    function handleCmdResetClick() {
       const btn = document.getElementById("btn-reset-all");
-      if (!resetArmed) {
-        resetArmed = true;
+      if (!cmdResetArmed) {
+        cmdResetArmed = true;
         btn.textContent = "再點一次確認重置！";
-        setTimeout(() => {
-          resetArmed = false;
-          if (btn) btn.textContent = "重置為原始預設值";
-        }, 4000);
+        setTimeout(() => { cmdResetArmed = false; if (btn) btn.textContent = "重置為原始預設值"; }, 4000);
       } else {
-        resetArmed = false;
+        cmdResetArmed = false;
         localStorage.removeItem(STORAGE_KEY);
         state.routeData = JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA));
         state.contacts = JSON.parse(JSON.stringify(DEFAULT_CONTACTS));
         state.checkIns = {};
         state.stopNotes = {};
+        state.riderDoneStops = {};
         state.incidents = [];
-        state.vans = {
-          van1: { stopId: "d1s2", status: "moving" },
-          van2: { stopId: "d1s2", status: "following", riders: 0, bikes: 0 }
-        };
-        saveState();
-        renderAll();
-        renderSettingsTab();
-        showToast("✅ 已重置為原始預設值");
+        state.vans = { van1: { stopId: "d1s2", status: "moving" }, van2: { stopId: "d1s2", status: "following", riders: 0, bikes: 0 } };
+        saveState(); renderCommand(); renderSettingsTab(); showToast("✅ 已重置為原始預設值");
       }
     }
 
     // =========================================================================
-    // 11. UI HELPERS
+    // 9. UI HELPERS & INIT
     // =========================================================================
-    function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     let toastTimer = null;
     function showToast(msg) {
@@ -1815,7 +2036,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
     function escapeHtml(str) {
@@ -1826,10 +2047,9 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Initialize App on Load
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
-      renderAll();
+      enterView("portal");
     });
   </script>
 </body>
