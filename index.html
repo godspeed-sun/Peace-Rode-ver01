@@ -42,16 +42,19 @@
           </div>
           <div class="truncate">
             <h1 id="app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">PEACE ROAD 2027 行動指揮系統</h1>
-            <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-300 truncate">台中 → 基隆｜20人車隊・2部9人座支援車</p>
+            <p id="app-subtitle" class="text-[11px] text-slate-400 truncate">台中 → 基隆｜20人車隊・2部9人座支援車</p>
           </div>
         </div>
-
-        <!-- Right Controls: Language Toggle & Reset/Export -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-lang" onclick="toggleLanguage()" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+        <!-- Right Controls: Role Lock, Language Toggle & Settings -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-role" onclick="handleRoleButton()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            <span id="role-icon">🔒</span>
+            <span id="role-label">騎車唯讀</span>
+          </button>
+          <button id="btn-lang" onclick="toggleLanguage()" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1.5">
             <span id="lang-label">한국어</span>
           </button>
-          <button onclick="openSettingsModal()" class="tap-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200" aria-label="Settings">
+          <button id="btn-settings" onclick="openSettingsModal('days')" class="hidden tap-btn p-2 rounded-xl bg-blue-600 hover:bg-blue-500 border border-blue-400 text-white" aria-label="Settings">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -110,20 +113,28 @@
         <!-- Day Summary Banner -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2">
-              <span id="day-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold">Day 1</span>
-              <span id="day-date" class="text-xs font-bold text-slate-500">2027/01/05 (二)</span>
-              <span id="day-dist-mobile" class="sm:hidden px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">71.0 km</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="day-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold">Day 1</span>
+              <span id="day-date" class="text-xs font-bold text-slate-500">1/5 (二)</span>
+              <span id="day-dist-mobile" class="sm:hidden text-xs font-extrabold text-amber-600">71.0 km</span>
             </div>
-            <h2 id="day-route-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">台中教會 → 苗栗西湖柚子家</h2>
+            <h2 id="day-route-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">台中教會 → 台1線海線 → 苗栗西湖柚子家</h2>
             <p id="day-meta" class="text-xs text-slate-500 mt-0.5">領騎：陳偉倫｜早餐：台中教會幫忙買</p>
           </div>
-          <!-- Quick Simulation / Next Check-in Action -->
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <button onclick="openNextCheckIn()" id="btn-quick-checkin" class="tap-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+          <!-- Quick Actions (Admin Only: LINE Report + Next Check-in) / Rider Mode Badge -->
+          <div id="day-admin-actions" class="hidden flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="copyLineReport()" id="btn-line-report" class="tap-btn flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+              <span>📋</span>
+              <span id="lbl-line-report">複製 LINE 戰報</span>
+            </button>
+            <button onclick="openNextCheckIn()" id="btn-quick-checkin" class="tap-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
               <span id="lbl-quick-checkin">下一站打卡</span>
             </button>
+          </div>
+          <div id="day-rider-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">
+            <span>👁️</span>
+            <span id="lbl-rider-readonly">騎車唯讀模式 · 僅供檢視與導航</span>
           </div>
         </div>
 
@@ -189,7 +200,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
                 緊急聯絡簿與一鍵撥號
               </h3>
-              <button onclick="openContactModal()" id="btn-edit-contacts" class="tap-btn text-xs font-bold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg bg-blue-50">
+              <button onclick="openSettingsModal('contacts')" id="btn-edit-contacts" class="hidden tap-btn text-xs font-bold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg bg-blue-50">
                 編輯號碼
               </button>
             </div>
@@ -304,37 +315,88 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: EDIT CONTACTS MODAL
+       MODAL 3: PIN UNLOCK / ROLE SWITCH MODAL
   ====================================================================== -->
-  <div id="modal-contacts" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="cnt-modal-title" class="text-lg font-extrabold text-slate-900">編輯聯絡電話</h3>
-        <button onclick="closeModal('modal-contacts')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        <h3 id="pin-modal-title" class="text-lg font-extrabold text-slate-900">🔐 解鎖總控權限</h3>
+        <button onclick="closeModal('modal-pin')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
       </div>
-      <div id="cnt-edit-fields" class="space-y-2.5"></div>
-      <button onclick="saveContacts()" id="cnt-btn-save" class="tap-btn w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-extrabold">儲存聯絡簿</button>
+      <p id="pin-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+        輸入 4 位數總控密碼以啟用「編輯註記、打卡、調度車輛與設定中心」（預設密碼：2027）。
+      </p>
+      <div>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+               onkeydown="if(event.key==='Enter') verifyPin()"
+               class="w-full text-center text-2xl tracking-[0.5em] font-extrabold py-3 px-4 rounded-xl border-2 border-blue-500 bg-blue-50/30 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <p id="pin-error" class="hidden text-xs font-bold text-rose-600 mt-1.5 text-center">密碼錯誤，請重新輸入</p>
+      </div>
+      <button onclick="verifyPin()" id="pin-btn-unlock" class="tap-btn w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">驗證並進入總控模式</button>
     </div>
   </div>
 
   <!-- =====================================================================
-       MODAL 4: SETTINGS / RESET DRILL DATA
+       MODAL 4: EDIT STOP FIELD NOTE MODAL (Two-Layer Live Sticky Note)
   ====================================================================== -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-note" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="set-modal-title" class="text-lg font-extrabold text-slate-900">系統管理與演練重置</h3>
-        <button onclick="closeModal('modal-settings')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        <div>
+          <span id="note-stop-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">📌 總控現場註記</span>
+          <h3 id="note-stop-name" class="text-lg font-extrabold text-slate-900 mt-1">站點名稱</h3>
+        </div>
+        <button onclick="closeModal('modal-note')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
       </div>
-      <p id="set-desc" class="text-xs text-slate-600 leading-relaxed">
-        本系統為單機先行體驗版，所有打卡時間、雙車狀態與突發紀錄皆自動保存在此裝置的瀏覽器中。行前演練結束後，可一鍵重置資料。
-      </p>
-      <div class="space-y-2">
-        <button onclick="resetCurrentDay()" id="set-btn-reset-day" class="tap-btn w-full py-3 rounded-xl bg-amber-100 text-amber-900 text-sm font-extrabold">重置「當天」打卡紀錄</button>
-        <button onclick="resetAllData()" id="set-btn-reset-all" class="tap-btn w-full py-3 rounded-xl bg-rose-100 text-rose-800 text-sm font-extrabold">重置「全部 5 天」與狀況紀錄</button>
+
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+        <div id="note-fixed-lbl" class="text-[11px] font-bold text-slate-400 mb-0.5">固定路線／補給說明（於設定中心修改）</div>
+        <p id="note-fixed-preview" class="text-xs text-slate-600 leading-relaxed"></p>
+      </div>
+
+      <div>
+        <label id="note-input-lbl" class="block text-xs font-extrabold text-amber-900 mb-1.5">新增或更新現場註記（騎車人員將即時看到此黃色提示框）</label>
+        <textarea id="note-textarea" rows="3" class="w-full rounded-xl border-2 border-amber-400 bg-amber-50/40 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="例：今天海風較強，1號車已改停對面騎樓躲風，請大家慢行集結..."></textarea>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="clearStopNote()" id="note-btn-clear" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold">清除註記</button>
+        <button onclick="saveStopNote()" id="note-btn-save" class="tap-btn flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold shadow">儲存現場註記</button>
       </div>
     </div>
   </div>
+
+  <!-- =====================================================================
+       MODAL 5: CENTRALIZED COMMAND SETTINGS CENTER (4 Tabs, Admin Only)
+  ====================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="set-modal-title" class="text-lg font-extrabold text-slate-900">⚙️ 總控設定中心</h3>
+          <p id="set-modal-sub" class="text-xs text-slate-500">集中管理 5 天領騎、站點時程、聯絡簿與權限資料</p>
+        </div>
+        <button onclick="closeModal('modal-settings')" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">✕</button>
+      </div>
+
+      <!-- 4 Settings Tabs -->
+      <div class="px-4 pt-3 border-b border-slate-200 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 bg-slate-50/80">
+        <button onclick="switchSettingsTab('days')" id="stab-days" class="tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-extrabold border-b-2 border-blue-600 text-blue-700 bg-white shrink-0">1. 每日行程與領騎</button>
+        <button onclick="switchSettingsTab('stops')" id="stab-stops" class="tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0">2. 站點與時程微調</button>
+        <button onclick="switchSettingsTab('contacts')" id="stab-contacts" class="tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0">3. 緊急聯絡簿</button>
+        <button onclick="switchSettingsTab('security')" id="stab-security" class="tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0">4. 權限與資料</button>
+      </div>
+
+      <!-- Scrollable Tab Content -->
+      <div id="settings-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON Import -->
+  <input id="json-import-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold border border-slate-700">
@@ -422,7 +484,37 @@
         setResetAll: "重置「全部 5 天」與狀況紀錄",
         copyDone: "已複製電話號碼",
         dialBtn: "撥打",
-        copyBtn: "複製"
+        copyBtn: "複製",
+        roleRider: "騎車唯讀",
+        roleAdmin: "總控權限",
+        riderReadOnlyBanner: "騎車唯讀模式 · 僅供檢視與導航",
+        btnLineReport: "複製 LINE 戰報",
+        lineReportCopied: "✅ 已複製當日 LINE 戰報，可直接貼上群組！",
+        fieldNoteTitle: "📌 總控現場註記",
+        btnEditNote: "註記",
+        btnAddNote: "＋註記",
+        pinModalTitle: "🔐 解鎖總控權限",
+        pinModalDesc: "輸入總控密碼以啟用「編輯註記、打卡、調度車輛與設定中心」（預設密碼：2027）。",
+        pinError: "密碼錯誤，請重新輸入",
+        pinBtnUnlock: "驗證並進入總控模式",
+        unlockedToast: "🔓 已解鎖總控權限（可編輯與設定）",
+        lockedToast: "🔒 已切換回騎車唯讀模式",
+        noteFixedLbl: "固定路線／補給說明（可於設定中心修改）",
+        noteInputLbl: "總控現場註記（騎車人員將看到此黃色提示框）",
+        notePlaceholder: "例：今天海風較強，1號車已改停對面騎樓躲風，請大家慢行集結...",
+        noteClear: "清除註記",
+        noteSave: "儲存現場註記",
+        noteUpdatedAt: "更新",
+        setModalSub: "集中管理 5 天領騎、站點時程、聯絡簿與權限資料",
+        stabDays: "1. 每日行程與領騎",
+        stabStops: "2. 站點與時程微調",
+        stabContacts: "3. 緊急聯絡簿",
+        stabSecurity: "4. 權限與資料",
+        saveSuccess: "✅ 設定已儲存並即時套用",
+        savedPin: "✅ 總控密碼已更新",
+        exportSuccess: "✅ 已匯出設定與進度檔 (.json)",
+        importSuccess: "✅ 已成功匯入設定檔並更新畫面",
+        importError: "❌ 檔案格式錯誤，請選擇正確的 JSON 備份檔"
       },
       kr: {
         appTitle: "PEACE ROAD 2027 현장 지휘 시스템",
@@ -497,31 +589,61 @@
         setResetAll: "전체 5일 및 모든 기록 초기화",
         copyDone: "전화번호가 복사되었습니다",
         dialBtn: "통화",
-        copyBtn: "복사"
+        copyBtn: "복사",
+        roleRider: "라이더(읽기전용)",
+        roleAdmin: "총괄 권한",
+        riderReadOnlyBanner: "라이더 읽기 전용 모드 · 조회 및 길안내만 가능",
+        btnLineReport: "LINE 현황 복사",
+        lineReportCopied: "✅ 오늘의 LINE 현황 보고서가 복사되었습니다!",
+        fieldNoteTitle: "📌 총괄 현장 공지/메모",
+        btnEditNote: "메모",
+        btnAddNote: "＋메모",
+        pinModalTitle: "🔐 총괄 권한 잠금 해제",
+        pinModalDesc: "메모 편집, 체크인, 차량 배차 및 설정을 위해 총괄 비밀번호를 입력하세요 (기본값: 2027).",
+        pinError: "비밀번호가 올바르지 않습니다.",
+        pinBtnUnlock: "인증 후 총괄 모드 전환",
+        unlockedToast: "🔓 총괄 권한이 활성화되었습니다",
+        lockedToast: "🔒 라이더 읽기 전용 모드로 전환되었습니다",
+        noteFixedLbl: "고정 코스/보급 안내 (설정 센터에서 수정 가능)",
+        noteInputLbl: "현장 실시간 공지 (라이더 화면에 노란색 박스로 표시됨)",
+        notePlaceholder: "예: 오늘 바닷바람이 강해 1호차가 맞은편 처마 아래 정차했습니다...",
+        noteClear: "메모 삭제",
+        noteSave: "현장 메모 저장",
+        noteUpdatedAt: "업데이트",
+        setModalSub: "5일 일정/리더, 지점 시간, 비상연락망 및 권한 통합 관리",
+        stabDays: "1. 일별 일정·리더",
+        stabStops: "2. 지점·시간 조정",
+        stabContacts: "3. 비상 연락망",
+        stabSecurity: "4. 권한·데이터",
+        saveSuccess: "✅ 설정이 저장되어 즉시 반영되었습니다",
+        savedPin: "✅ 총괄 비밀번호가 변경되었습니다",
+        exportSuccess: "✅ 설정 및 진행 백업 파일(.json)을 내보냈습니다",
+        importSuccess: "✅ 백업 파일을 성공적으로 불러왔습니다",
+        importError: "❌ 잘못된 파일 형식입니다. 올바른 JSON 파일을 선택하세요"
       }
     };
 
     // =========================================================================
-    // 2. FINALIZED 5-DAY ROUTE DATA (33 Waypoints with Exact GPS & Schedule)
+    // 2. FINALIZED 5-DAY ROUTE DATA (Immutable Defaults for Factory Reset)
     // =========================================================================
-    const ROUTE_DATA = [
+    const DEFAULT_ROUTE_DATA = [
       {
         id: 1,
         dayLabel: "Day 1",
         dateZh: "1/5 (二)", dateKr: "1/5 (화)",
-        titleZh: "台中教會 → 苗栗西湖柚子家",
-        titleKr: "타이중 교회 → 먀오리 시후 유즈자 민박",
+        titleZh: "台中教會 → 台1線海線 → 苗栗西湖柚子家",
+        titleKr: "타이중 교회 → 1번 해안국도 → 먀오리 시후 민박",
         distance: "71.0 km",
         leadZh: "陳偉倫", leadKr: "천웨이룬 (陳偉倫)",
         breakfastZh: "台中教會幫忙買", breakfastKr: "타이중 교회 준비",
         stops: [
-          { id: "d1-1", typeZh: "出發點", typeKr: "출발", nameZh: "台中教會", nameKr: "타이중 교회", lat: 24.1368, lng: 120.6606, planned: "07:00", stay: 0, noteZh: "沿台灣大道慢車道往沙鹿出發，避開市區尖峰。", noteKr: "타이완다다오 저속차로 이용, 출근길 정체 회피." },
-          { id: "d1-2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "7-11 沙鹿大型門市", nameKr: "세븐일레븐 사루 대형점", lat: 24.2285, lng: 120.5685, planned: "08:05", stay: 25, noteZh: "下弘光/靜宜長下坡後集結。補給：水、運動飲料、香蕉。支援車停超商停車場。", noteKr: "긴 내리막 후 집결. 보급: 물, 이온음료, 바나나." },
-          { id: "d1-3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "大甲鎮瀾宮／文昌祠廣場", nameKr: "다자 진란궁 / 원창츠 광장", lat: 24.3444, lng: 120.6236, planned: "09:35", stay: 25, noteZh: "過大甲溪後整隊。補給：巧克力、鹽糖。支援車停文昌祠或公有停車場。", noteKr: "다자시 통과 후 대열 정비. 보급: 초콜릿, 염분 캔디." },
-          { id: "d1-4", typeZh: "午餐 (40分)", typeKr: "점심 (40분)", nameZh: "通霄市區地方小吃／超商", nameKr: "퉁샤오 시내 로컬식당/편의점", lat: 24.4895, lng: 120.6788, planned: "11:15", stay: 40, noteZh: "地方小吃或超商自理（40分）。進入苗栗海線逆風增強，支援車備熱飲。", noteKr: "로컬 식사(40분). 해안선 맞바람 시작, 따뜻한 음료 준비." },
-          { id: "d1-5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "7-11 白沙屯台1線門市", nameKr: "세븐일레븐 바이사툰 1번국도점", lat: 24.5682, lng: 120.7125, planned: "12:40", stay: 25, noteZh: "海線逆風段休整。補給：香蕉、能量凍、衛生紙。9人座可收容疲累學生。", noteKr: "해안 맞바람 구간 휴식. 체력 저하 학생 2호차 탑승." },
-          { id: "d1-6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "7-11 後龍／西湖交界門市", nameKr: "세븐일레븐 허우룽/시후 경계점", lat: 24.6145, lng: 120.7885, planned: "13:45", stay: 25, noteZh: "經後龍往西湖前最後整隊！前方進西湖有緩坡，壓隊車緊跟支援。", noteKr: "허우룽 경유 마지막 정비. 시후 진입 완만한 오르막 주의." },
-          { id: "d1-7", typeZh: "終點／住宿", typeKr: "도착/숙소", nameZh: "苗栗西湖柚子家", nameKr: "먀오리 시후 유즈자 민박", lat: 24.5578, lng: 120.7554, planned: "14:40", stay: 0, noteZh: "17:00入住。單車停放民宿庭院集中上鎖，晚餐預訂合菜或外送便當。", noteKr: "17:00 체크인. 민박 마당 자전거 잠금 보관." }
+          { id: "d1-1", typeZh: "出發點", typeKr: "출발", nameZh: "台中教會", nameKr: "타이중 교회", lat: 24.1368, lng: 120.6606, planned: "07:00", stay: 0, noteZh: "避開台中市區尖峰，沿台灣大道慢車道往沙鹿方向前進。", noteKr: "시내 출근길 회피, 타이완다다오 저속차로로 사루 방향 출발." },
+          { id: "d1-2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "7-11 沙鹿大型門市（台灣大道/台12線）", nameKr: "세븐일레븐 사루 대형점 (12번 국도)", lat: 24.2285, lng: 120.5685, planned: "08:05", stay: 25, noteZh: "下弘光/靜宜長下坡後集結。補給：水、運動飲料、香蕉。2部9人座停超商停車場。", noteKr: "긴 내리막 후 집결. 보급: 물, 이온음료, 바나나. 지원차 주차장 정차." },
+          { id: "d1-3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "大甲鎮瀾宮周邊／文昌祠廣場", nameKr: "다자 전란궁 / 원창츠 광장", lat: 24.3444, lng: 120.6236, planned: "09:35", stay: 25, noteZh: "過大甲溪後整隊。補給：巧克力、鹽糖、補水。支援車停文昌祠或公有停車場。", noteKr: "다자강 통과 후 정비. 보급: 초콜릿, 식염포도당, 물." },
+          { id: "d1-4", typeZh: "午餐 (40分)", typeKr: "점심 (40분)", nameZh: "通霄市區地方小吃／超商商圈", nameKr: "퉁샤오 시내 로컬식당 / 편의점", lat: 24.4895, lng: 120.6788, planned: "11:15", stay: 40, noteZh: "地方小吃或超商自理（40分）。進入苗栗海線，東北季風逆風增強，支援車備熱飲。", noteKr: "로컬 식사 또는 편의점 자유식(40분). 북동계절풍 맞바람 대비." },
+          { id: "d1-5", typeZh: "休息點 3", typeKr: "휴식 3", nameZh: "7-11 白沙屯／台1線大型門市", nameKr: "세븐일레븐 바이사툰 (1번 국도)", lat: 24.5682, lng: 120.7125, planned: "12:40", stay: 25, noteZh: "海線逆風段休整。補給：香蕉、能量凍、衛生紙。9人座可收容疲累學生。", noteKr: "해안 맞바람 구간 휴식. 보급: 바나나, 에너지젤. 체력 저하 시 2호차 탑승." },
+          { id: "d1-6", typeZh: "休息點 4", typeKr: "휴식 4", nameZh: "7-11 後龍／西湖交界門市（台1線）", nameKr: "세븐일레븐 허우룽/시후 교차점", lat: 24.6145, lng: 120.7885, planned: "13:45", stay: 25, noteZh: "經後龍往西湖前最後整隊！前方進西湖有緩坡，壓隊9人座緊跟支援。", noteKr: "허우룽 경유 시후 진입 전 마지막 정비! 완만한 오르막 대비 2호차 밀착." },
+          { id: "d1-7", typeZh: "終點／住宿", typeKr: "도착/숙소", nameZh: "苗栗西湖柚子家", nameKr: "먀오리 시후 유자하우스 민박", lat: 24.5578, lng: 120.7554, planned: "14:40", stay: 0, noteZh: "17:00前入住。單車停放民宿庭院集中上鎖，晚餐建議預訂西湖/後龍合菜或便當。", noteKr: "17:00 전 체크인. 민박 마당 자전거 보관 및 시건." }
         ]
       },
       {
@@ -532,9 +654,9 @@
         titleKr: "먀오리 시후 → 허우룽 → 타오위안 중리 교회",
         distance: "86.0 km",
         leadZh: "佐藤碩榮", leadKr: "사토 세키에이 (佐藤碩榮)",
-        breakfastZh: "民宿提供 (自煮蛋+熱可可)", breakfastKr: "민박 제공 (삶은 달걀+핫초코)",
+        breakfastZh: "民宿提供(自煮蛋+熱可可)", breakfastKr: "민박 조식 (삶은달걀+핫초코)",
         stops: [
-          { id: "d2-1", typeZh: "出發點", typeKr: "출발", nameZh: "苗栗西湖柚子家", nameKr: "먀오리 시후 유즈자 민박", lat: 24.5578, lng: 120.7554, planned: "07:30", stay: 0, noteZh: "魔王日（86km）！經後龍市區北上，過後龍溪橋往竹南前進。", noteKr: "최장 거리(86km)! 허우룽 시내를 지나 주난 방향으로 북상." },
+          { id: "d2-1", typeZh: "出發點", typeKr: "출발", nameZh: "苗栗西湖柚子家", nameKr: "먀오리 시후 유자하우스 민박", lat: 24.5578, lng: 120.7554, planned: "07:30", stay: 0, noteZh: "魔王日（86km）！經後龍市區北上，過後龍溪橋往竹南方向。", noteKr: "최장거리(86km)! 허우룽 시내 경유 주난 방향으로 북상." },
           { id: "d2-2", typeZh: "休息點 1", typeKr: "휴식 1", nameZh: "竹南龍鳳漁港", nameKr: "주난 룽펑 어항", lat: 24.6975, lng: 120.8588, planned: "08:40", stay: 25, noteZh: "已確定補給：衛生紙、巧克力、香蕉。停車場極大，支援車停景觀橋旁會合。", noteKr: "보급: 휴지, 초콜릿, 바나나. 경관교 옆 대형 주차장 집결." },
           { id: "d2-3", typeZh: "休息點 2", typeKr: "휴식 2", nameZh: "香山濕地賞蟹步道停車場", nameKr: "샹산 습지 게관찰로 주차장", lat: 24.7765, lng: 120.9135, planned: "09:50", stay: 25, noteZh: "17公里海岸線逆風最強段。補給熱水、能量棒，建議分兩小隊輪車。", noteKr: "17km 해안도로 최강 맞바람 구간. 따뜻한 물 보급." },
           { id: "d2-4", typeZh: "午餐 (40分)", typeKr: "점심 (40분)", nameZh: "新竹南寮漁港（碼頭海鮮餐廳）", nameKr: "신주 난랴오 어항 (부두 해산물 식당)", lat: 24.8495, lng: 120.9288, planned: "11:15", stay: 40, noteZh: "已確定餐廳用餐（40分），建議提前電話確認出菜以節省等待時間。", noteKr: "확정 식당 점심(40분). 사전 연락하여 빠른 식사 진행." },
@@ -612,13 +734,16 @@
     // =========================================================================
     // 3. STATE MANAGEMENT (Persisted in localStorage)
     // =========================================================================
-    const STORAGE_KEY = "peace_road_2027_state_v1";
+    const STORAGE_KEY = "peace_road_2027_state_v2";
 
     let state = {
       lang: "zh",
       activeDay: 1,
       mobileTab: "timeline",
-      checkIns: {}, // { "d1-1": "07:05", ... }
+      adminPin: "2027",
+      routeData: JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA)),
+      stopNotes: {}, // { "d1-2": { text: "...", updatedAt: "08:10" } }
+      checkIns: {},  // { "d1-1": "07:05", ... }
       vans: {
         van1: { statusIdx: 0, targetStopId: "d1-2" },
         van2: { statusIdx: 0, targetStopId: "d1-2", riders: 0, bikes: 0 }
@@ -627,16 +752,27 @@
       contacts: JSON.parse(JSON.stringify(DEFAULT_CONTACTS))
     };
 
+    // Session-only role flag: ALWAYS defaults to Rider (Read-Only) on page load for safety
+    let isAdmin = false;
+    let activeSettingsTab = "days";
+    let settingsStopDayId = 1;
     let editingStopId = null;
+    let editingNoteStopId = null;
     let selectedIncCat = "mech";
     let selectedSeverity = "normal";
+    let confirmResetFlag = null;
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("peace_road_2027_state_v1");
         if (saved) {
           const parsed = JSON.parse(saved);
           state = { ...state, ...parsed };
+          if (!state.routeData || !state.routeData.length) {
+            state.routeData = JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA));
+          }
+          if (!state.stopNotes) state.stopNotes = {};
+          if (!state.adminPin) state.adminPin = "2027";
           if (!state.contacts || !state.contacts.length) {
             state.contacts = JSON.parse(JSON.stringify(DEFAULT_CONTACTS));
           }
@@ -652,6 +788,10 @@
       } catch (e) {
         console.error("Failed to save state:", e);
       }
+    }
+
+    function getActiveDayObj(dayId = state.activeDay) {
+      return state.routeData.find(d => d.id === dayId) || state.routeData[0];
     }
 
     // =========================================================================
@@ -730,8 +870,19 @@
     }
 
     function renderAll() {
-      const dayObj = ROUTE_DATA.find(d => d.id === state.activeDay);
+      const dayObj = getActiveDayObj();
       const schedule = computeDaySchedule(dayObj);
+
+      // Role & Permission Header Controls
+      const roleBtn = document.getElementById("btn-role");
+      document.getElementById("role-icon").textContent = isAdmin ? "🔓" : "🔒";
+      document.getElementById("role-label").textContent = isAdmin ? t("roleAdmin") : t("roleRider");
+      if (isAdmin) {
+        roleBtn.className = "tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm";
+      } else {
+        roleBtn.className = "tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-extrabold flex items-center gap-1.5";
+      }
+      document.getElementById("btn-settings").classList.toggle("hidden", !isAdmin);
 
       // Header static labels
       document.getElementById("app-title").textContent = t("appTitle");
@@ -747,7 +898,7 @@
 
       // Render Day Tabs
       const tabsEl = document.getElementById("day-tabs");
-      tabsEl.innerHTML = ROUTE_DATA.map(d => {
+      tabsEl.innerHTML = state.routeData.map(d => {
         const active = d.id === state.activeDay;
         const dateTxt = state.lang === "zh" ? d.dateZh : d.dateKr;
         return `
@@ -792,6 +943,12 @@
 
       const nextUnchecked = schedule.stops.find(s => !s.actual);
       document.getElementById("lbl-quick-checkin").textContent = nextUnchecked ? t("quickCheckIn") : t("allDone");
+      document.getElementById("lbl-line-report").textContent = t("btnLineReport");
+      document.getElementById("lbl-rider-readonly").textContent = t("riderReadOnlyBanner");
+
+      // Role toggle for Day Summary Actions
+      document.getElementById("day-admin-actions").classList.toggle("hidden", !isAdmin);
+      document.getElementById("day-rider-badge").classList.toggle("hidden", isAdmin);
 
       // Render Timeline (Feature A)
       renderTimeline(schedule.stops);
@@ -817,6 +974,7 @@
         const name = state.lang === "zh" ? stop.nameZh : stop.nameKr;
         const type = state.lang === "zh" ? stop.typeZh : stop.typeKr;
         const note = state.lang === "zh" ? stop.noteZh : stop.noteKr;
+        const fieldNote = state.stopNotes[stop.id];
         const mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving`;
 
         const cardBorder = isNext
@@ -858,6 +1016,58 @@
           `;
         }
 
+        // Layer 2: Commander Field Note Sticky Block (Visible to all when present)
+        const fieldNoteHtml = fieldNote && fieldNote.text ? `
+          <div class="mt-2 rounded-xl p-2.5 bg-amber-50 border-l-4 border-amber-500 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold text-amber-900">${t("fieldNoteTitle")}</span>
+              <span class="text-[10px] font-bold text-amber-700/80">${fieldNote.updatedAt} ${t("noteUpdatedAt")}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-amber-950 whitespace-pre-line leading-relaxed">${escapeHtml(fieldNote.text)}</p>
+          </div>
+        ` : "";
+
+        // Action Bar: Admin sees Check-in + Edit Note + Maps; Rider sees Maps only
+        const actionsHtml = isAdmin ? `
+          <div class="flex items-center gap-2 mt-3">
+            <button onclick="openCheckInModal('${stop.id}')" class="tap-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${
+              isDone
+                ? "bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                : isNext
+                  ? "bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
+                  : "bg-slate-800 text-white hover:bg-slate-700"
+            }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              ${isDone ? t("btnEditTime") : t("btnCheckIn")}
+            </button>
+            <button onclick="openNoteModal('${stop.id}')" class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1 border ${
+              fieldNote && fieldNote.text
+                ? "bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200"
+                : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
+            }">
+              <span>✏️</span>
+              <span>${fieldNote && fieldNote.text ? t("btnEditNote") : t("btnAddNote")}</span>
+            </button>
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="tap-btn py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              ${t("btnMaps")}
+            </a>
+          </div>
+        ` : `
+          <div class="flex items-center gap-2 mt-3">
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="tap-btn w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              Google Maps ${t("btnMaps")}
+            </a>
+          </div>
+        `;
+
         return `
           <div class="rounded-2xl p-3.5 sm:p-4 shadow-xs transition ${cardBorder}">
             <div class="flex items-start justify-between gap-2">
@@ -872,27 +1082,14 @@
               <div class="shrink-0">${timeHtml}</div>
             </div>
 
-            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed bg-slate-50/80 rounded-xl p-2.5 border border-slate-100">${note}</p>
+            <!-- Layer 1: Fixed Route / Supply Note -->
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed bg-slate-50/80 rounded-xl p-2.5 border border-slate-100">${escapeHtml(note)}</p>
 
-            <div class="flex items-center gap-2 mt-3">
-              <button onclick="openCheckInModal('${stop.id}')" class="tap-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${
-                isDone
-                  ? "bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                  : isNext
-                    ? "bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
-                    : "bg-slate-800 text-white hover:bg-slate-700"
-              }">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                ${isDone ? t("btnEditTime") : t("btnCheckIn")}
-              </button>
-              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="tap-btn py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                ${t("btnMaps")}
-              </a>
-            </div>
+            <!-- Layer 2: Live Commander Field Note -->
+            ${fieldNoteHtml}
+
+            <!-- Actions -->
+            ${actionsHtml}
           </div>
         `;
       }).join("");
@@ -915,6 +1112,8 @@
 
       const v1Stop = stops.find(s => s.id === state.vans.van1.targetStopId) || stops[0];
       const v2Stop = stops.find(s => s.id === state.vans.van2.targetStopId) || stops[0];
+      const v1StopIdx = stops.findIndex(s => s.id === v1Stop.id) + 1;
+      const v2StopIdx = stops.findIndex(s => s.id === v2Stop.id) + 1;
 
       // Van 1 Card
       const v1Statuses = t("van1Statuses");
@@ -927,18 +1126,24 @@
         </div>
         <div class="grid grid-cols-3 gap-1.5 mt-3">
           ${v1Statuses.map((st, idx) => `
-            <button onclick="setVanStatus('van1', ${idx})" class="tap-btn py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border ${
+            <button ${isAdmin ? `onclick="setVanStatus('van1', ${idx})"` : "disabled"} class="${isAdmin ? "tap-btn" : "cursor-default"} py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border ${
               state.vans.van1.statusIdx === idx
                 ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                : "bg-slate-50 text-slate-500 border-slate-200 " + (isAdmin ? "hover:bg-slate-100" : "opacity-60")
             }">${st}</button>
           `).join("")}
         </div>
         <div class="mt-3">
           <label class="block text-[11px] font-bold text-slate-500 mb-1">${t("vanTarget")}</label>
-          <select onchange="setVanTarget('van1', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
-            ${buildStopOptions(v1Stop.id)}
-          </select>
+          ${isAdmin ? `
+            <select onchange="setVanTarget('van1', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              ${buildStopOptions(v1Stop.id)}
+            </select>
+          ` : `
+            <div class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              ${v1StopIdx}. ${state.lang === "zh" ? v1Stop.nameZh : v1Stop.nameKr} (${v1Stop.displayTime})
+            </div>
+          `}
         </div>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${v1Stop.lat},${v1Stop.lng}&travelmode=driving" target="_blank" rel="noopener noreferrer"
            class="tap-btn mt-3 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm">
@@ -957,10 +1162,10 @@
         </div>
         <div class="grid grid-cols-3 gap-1.5 mt-3">
           ${v2Statuses.map((st, idx) => `
-            <button onclick="setVanStatus('van2', ${idx})" class="tap-btn py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border ${
+            <button ${isAdmin ? `onclick="setVanStatus('van2', ${idx})"` : "disabled"} class="${isAdmin ? "tap-btn" : "cursor-default"} py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border ${
               state.vans.van2.statusIdx === idx
                 ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                : "bg-slate-50 text-slate-500 border-slate-200 " + (isAdmin ? "hover:bg-slate-100" : "opacity-60")
             }">${st}</button>
           `).join("")}
         </div>
@@ -970,26 +1175,32 @@
           <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between">
             <span class="text-xs font-bold text-amber-900">${t("ridersOnboard")}</span>
             <div class="flex items-center gap-1.5">
-              <button onclick="adjustVanCount('riders', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-amber-300 font-extrabold text-amber-900">-</button>
-              <span class="w-5 text-center font-extrabold text-sm text-amber-950">${state.vans.van2.riders}</span>
-              <button onclick="adjustVanCount('riders', 1)" class="tap-btn w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold">+</button>
+              ${isAdmin ? `<button onclick="adjustVanCount('riders', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-amber-300 font-extrabold text-amber-900">-</button>` : ""}
+              <span class="w-6 text-center font-extrabold text-sm text-amber-950">${state.vans.van2.riders}</span>
+              ${isAdmin ? `<button onclick="adjustVanCount('riders', 1)" class="tap-btn w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold">+</button>` : ""}
             </div>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700">${t("bikesLoaded")}</span>
             <div class="flex items-center gap-1.5">
-              <button onclick="adjustVanCount('bikes', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-700">-</button>
-              <span class="w-5 text-center font-extrabold text-sm text-slate-900">${state.vans.van2.bikes}</span>
-              <button onclick="adjustVanCount('bikes', 1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-extrabold">+</button>
+              ${isAdmin ? `<button onclick="adjustVanCount('bikes', -1)" class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-700">-</button>` : ""}
+              <span class="w-6 text-center font-extrabold text-sm text-slate-900">${state.vans.van2.bikes}</span>
+              ${isAdmin ? `<button onclick="adjustVanCount('bikes', 1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-extrabold">+</button>` : ""}
             </div>
           </div>
         </div>
 
         <div class="mt-3">
           <label class="block text-[11px] font-bold text-slate-500 mb-1">${t("vanTarget")}</label>
-          <select onchange="setVanTarget('van2', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
-            ${buildStopOptions(v2Stop.id)}
-          </select>
+          ${isAdmin ? `
+            <select onchange="setVanTarget('van2', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              ${buildStopOptions(v2Stop.id)}
+            </select>
+          ` : `
+            <div class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              ${v2StopIdx}. ${state.lang === "zh" ? v2Stop.nameZh : v2Stop.nameKr} (${v2Stop.displayTime})
+            </div>
+          `}
         </div>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${v2Stop.lat},${v2Stop.lng}&travelmode=driving" target="_blank" rel="noopener noreferrer"
            class="tap-btn mt-3 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm">
@@ -1001,6 +1212,8 @@
     function renderIncidents() {
       document.getElementById("hdr-incidents").innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> ${t("hdrIncidents")}`;
       document.getElementById("lbl-add-incident").textContent = t("btnAddIncident");
+      // Hide Add Incident button in Rider Mode
+      document.getElementById("btn-add-incident").classList.toggle("hidden", !isAdmin);
 
       const openCount = state.incidents.filter(i => !i.resolved).length;
       const badge = document.getElementById("nav-incident-badge");
@@ -1033,11 +1246,13 @@
               </span>
             </div>
             ${inc.note ? `<p class="text-xs text-slate-700 mt-1.5 leading-relaxed">${escapeHtml(inc.note)}</p>` : ""}
-            <div class="flex justify-end mt-2">
-              <button onclick="toggleIncidentResolved('${inc.id}')" class="tap-btn text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
-                ${inc.resolved ? t("reopen") : t("markResolved")}
-              </button>
-            </div>
+            ${isAdmin ? `
+              <div class="flex justify-end mt-2">
+                <button onclick="toggleIncidentResolved('${inc.id}')" class="tap-btn text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
+                  ${inc.resolved ? t("reopen") : t("markResolved")}
+                </button>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
@@ -1045,7 +1260,9 @@
 
     function renderContacts() {
       document.getElementById("hdr-contacts").innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> ${t("hdrContacts")}`;
-      document.getElementById("btn-edit-contacts").textContent = t("btnEditContacts");
+      const editBtn = document.getElementById("btn-edit-contacts");
+      editBtn.textContent = t("btnEditContacts");
+      editBtn.classList.toggle("hidden", !isAdmin);
 
       const listEl = document.getElementById("contact-list");
       listEl.innerHTML = state.contacts.map(c => {
@@ -1066,8 +1283,38 @@
     }
 
     // =========================================================================
-    // 6. INTERACTIVE ACTIONS & MODALS
+    // 6. INTERACTIVE ACTIONS, PERMISSIONS, NOTES & SETTINGS CENTER
     // =========================================================================
+    function handleRoleButton() {
+      if (isAdmin) {
+        isAdmin = false;
+        renderAll();
+        showToast(t("lockedToast"));
+      } else {
+        document.getElementById("pin-modal-title").textContent = t("pinModalTitle");
+        document.getElementById("pin-modal-desc").textContent = t("pinModalDesc");
+        document.getElementById("pin-btn-unlock").textContent = t("pinBtnUnlock");
+        document.getElementById("pin-error").textContent = t("pinError");
+        document.getElementById("pin-error").classList.add("hidden");
+        document.getElementById("pin-input").value = "";
+        document.getElementById("modal-pin").classList.remove("hidden");
+        setTimeout(() => document.getElementById("pin-input").focus(), 100);
+      }
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pin-input").value.trim();
+      if (entered === String(state.adminPin)) {
+        isAdmin = true;
+        closeModal("modal-pin");
+        renderAll();
+        showToast(t("unlockedToast"));
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+        document.getElementById("pin-input").select();
+      }
+    }
+
     function toggleLanguage() {
       state.lang = state.lang === "zh" ? "kr" : "zh";
       saveState();
@@ -1115,7 +1362,8 @@
 
     // Check-In Modal Logic
     function openNextCheckIn() {
-      const dayObj = ROUTE_DATA.find(d => d.id === state.activeDay);
+      if (!isAdmin) return;
+      const dayObj = getActiveDayObj();
       const nextStop = dayObj.stops.find(s => !state.checkIns[s.id]);
       if (nextStop) {
         openCheckInModal(nextStop.id);
@@ -1125,24 +1373,24 @@
     }
 
     function openCheckInModal(stopId) {
+      if (!isAdmin) return;
       editingStopId = stopId;
-      const dayObj = ROUTE_DATA.find(d => d.id === state.activeDay);
+      const dayObj = getActiveDayObj();
       const schedule = computeDaySchedule(dayObj);
       const stop = schedule.stops.find(s => s.id === stopId);
       if (!stop) return;
 
       document.getElementById("ci-stop-type").textContent = state.lang === "zh" ? stop.typeZh : stop.typeKr;
       document.getElementById("ci-stop-name").textContent = state.lang === "zh" ? stop.nameZh : stop.nameKr;
-      document.getElementById("ci-planned-time").textContent = stop.planned;
       document.getElementById("ci-lbl-planned").textContent = t("ciPlanned");
+      document.getElementById("ci-planned-time").textContent = stop.planned;
       document.getElementById("ci-lbl-actual").textContent = t("ciActualLbl");
       document.getElementById("ci-btn-now").textContent = t("ciNow");
       document.getElementById("ci-btn-ontime").textContent = t("ciOnTime");
       document.getElementById("ci-btn-clear").textContent = t("ciClear");
       document.getElementById("ci-btn-save").textContent = t("ciSave");
 
-      // Default to existing actual time, or dynamic estimated time (handy for drills!)
-      document.getElementById("ci-time-input").value = stop.actual || stop.displayTime;
+      document.getElementById("ci-time-input").value = stop.actual || stop.displayTime || stop.planned;
       document.getElementById("modal-checkin").classList.remove("hidden");
     }
 
@@ -1151,53 +1399,192 @@
     }
 
     function setCheckInOffset(offsetMin) {
-      const planned = document.getElementById("ci-planned-time").textContent;
-      document.getElementById("ci-time-input").value = fromMinutes(toMinutes(planned) + offsetMin);
+      const dayObj = getActiveDayObj();
+      const stop = dayObj.stops.find(s => s.id === editingStopId);
+      if (!stop) return;
+      document.getElementById("ci-time-input").value = fromMinutes(toMinutes(stop.planned) + offsetMin);
     }
 
     function saveStopCheckIn() {
+      if (!editingStopId) return;
       const val = document.getElementById("ci-time-input").value;
-      if (!val || !editingStopId) return;
-      state.checkIns[editingStopId] = val;
-      saveState();
+      if (val) {
+        state.checkIns[editingStopId] = val;
+        saveState();
+      }
       closeModal("modal-checkin");
       renderAll();
-      showToast("✓ " + val);
     }
 
     function clearStopCheckIn() {
       if (editingStopId && state.checkIns[editingStopId]) {
         delete state.checkIns[editingStopId];
         saveState();
-        closeModal("modal-checkin");
-        renderAll();
-      } else {
-        closeModal("modal-checkin");
       }
+      closeModal("modal-checkin");
+      renderAll();
     }
 
-    // Vehicle Actions
+    // Stop Live Field Note Modal (Layer 2)
+    function openNoteModal(stopId) {
+      if (!isAdmin) return;
+      editingNoteStopId = stopId;
+      const dayObj = getActiveDayObj();
+      const stop = dayObj.stops.find(s => s.id === stopId);
+      if (!stop) return;
+
+      document.getElementById("note-stop-badge").textContent = t("fieldNoteTitle");
+      document.getElementById("note-stop-name").textContent = state.lang === "zh" ? stop.nameZh : stop.nameKr;
+      document.getElementById("note-fixed-lbl").textContent = t("noteFixedLbl");
+      document.getElementById("note-fixed-preview").textContent = state.lang === "zh" ? stop.noteZh : stop.noteKr;
+      document.getElementById("note-input-lbl").textContent = t("noteInputLbl");
+      document.getElementById("note-textarea").placeholder = t("notePlaceholder");
+      document.getElementById("note-btn-clear").textContent = t("noteClear");
+      document.getElementById("note-btn-save").textContent = t("noteSave");
+
+      const existing = state.stopNotes[stopId];
+      document.getElementById("note-textarea").value = existing ? existing.text : "";
+      document.getElementById("modal-note").classList.remove("hidden");
+      setTimeout(() => document.getElementById("note-textarea").focus(), 100);
+    }
+
+    function saveStopNote() {
+      if (!editingNoteStopId) return;
+      const text = document.getElementById("note-textarea").value.trim();
+      if (text) {
+        state.stopNotes[editingNoteStopId] = {
+          text,
+          updatedAt: getCurrentHHMM()
+        };
+      } else {
+        delete state.stopNotes[editingNoteStopId];
+      }
+      saveState();
+      closeModal("modal-note");
+      renderAll();
+      showToast(t("saveSuccess"));
+    }
+
+    function clearStopNote() {
+      if (editingNoteStopId && state.stopNotes[editingNoteStopId]) {
+        delete state.stopNotes[editingNoteStopId];
+        saveState();
+      }
+      closeModal("modal-note");
+      renderAll();
+    }
+
+    // One-Click Copy LINE Battle Report (ZH / KR)
+    function copyLineReport() {
+      const dayObj = getActiveDayObj();
+      const sch = computeDaySchedule(dayObj);
+      const isZh = state.lang === "zh";
+      const statusTxt = sch.currentOffsetMin === 0
+        ? t("onTime")
+        : sch.currentOffsetMin > 0
+          ? t("delayed")(sch.currentOffsetMin)
+          : t("ahead")(Math.abs(sch.currentOffsetMin));
+
+      const nextStop = sch.stops.find(s => !s.actual);
+      const v1Stop = sch.stops.find(s => s.id === state.vans.van1.targetStopId) || sch.stops[0];
+      const v2Stop = sch.stops.find(s => s.id === state.vans.van2.targetStopId) || sch.stops[0];
+      const v1Status = t("van1Statuses")[state.vans.van1.statusIdx];
+      const v2Status = t("van2Statuses")[state.vans.van2.statusIdx];
+
+      const lines = [];
+      if (isZh) {
+        lines.push(`🚴 【PEACE ROAD 2027 即時戰報】${getCurrentHHMM()}`);
+        lines.push(`📅 ${dayObj.dayLabel} (${dayObj.dateZh})｜${dayObj.titleZh}`);
+        lines.push(`👤 領騎：${dayObj.leadZh}｜里程：${dayObj.distance}`);
+        lines.push(`⏱️ 時程狀態：${statusTxt}｜預估抵達終點：${sch.finalEta}（進度 ${sch.completedCount}/${sch.totalStops}）`);
+        if (sch.isSunsetRisk) lines.push(`⚠️ 警告：預估抵達逼近 1 月日落(17:20)，請注意安全或調整休息！`);
+        if (nextStop) {
+          lines.push(`📍 下一站：${nextStop.nameZh}（預估 ${nextStop.displayTime}）`);
+        } else {
+          lines.push(`🎉 本日所有站點皆已完成打卡！`);
+        }
+        lines.push(`🚐 1號前導車：${v1Status} → ${v1Stop.nameZh}`);
+        lines.push(`🚐 2號壓隊車：${v2Status} → ${v2Stop.nameZh}（收容學生 ${state.vans.van2.riders} 人／故障車 ${state.vans.van2.bikes} 台）`);
+
+        const dayNotes = dayObj.stops.filter(s => state.stopNotes[s.id] && state.stopNotes[s.id].text);
+        if (dayNotes.length) {
+          lines.push(`\n📌 【總控現場註記】`);
+          dayNotes.forEach(s => {
+            lines.push(`• ${s.nameZh}：${state.stopNotes[s.id].text} (${state.stopNotes[s.id].updatedAt})`);
+          });
+        }
+
+        const openInc = state.incidents.filter(i => i.day === dayObj.id && !i.resolved);
+        if (openInc.length) {
+          lines.push(`\n🚨 【處理中突發狀況】`);
+          const cats = t("incCategories");
+          openInc.forEach(inc => {
+            const cat = (cats.find(c => c.id === inc.cat) || cats[0]).label;
+            lines.push(`• [${inc.time}] ${cat}${inc.note ? "：" + inc.note : ""}`);
+          });
+        }
+      } else {
+        lines.push(`🚴 [PEACE ROAD 2027 실시간 현황] ${getCurrentHHMM()}`);
+        lines.push(`📅 ${dayObj.dayLabel} (${dayObj.dateKr}) | ${dayObj.titleKr}`);
+        lines.push(`👤 선두 리드: ${dayObj.leadKr} | 거리: ${dayObj.distance}`);
+        lines.push(`⏱️ 일정 상태: ${statusTxt} | 최종 도착 예정: ${sch.finalEta} (진행 ${sch.completedCount}/${sch.totalStops})`);
+        if (sch.isSunsetRisk) lines.push(`⚠️ 경고: 일몰(17:20) 임박! 휴식 단축 또는 지원차 탑승 권장.`);
+        if (nextStop) {
+          lines.push(`📍 다음 지점: ${nextStop.nameKr} (예상 ${nextStop.displayTime})`);
+        } else {
+          lines.push(`🎉 오늘 모든 지점 체크인이 완료되었습니다!`);
+        }
+        lines.push(`🚐 1호 선도차: ${v1Status} → ${v1Stop.nameKr}`);
+        lines.push(`🚐 2호 후미차: ${v2Status} → ${v2Stop.nameKr} (탑승 학생 ${state.vans.van2.riders}명 / 고장 자전거 ${state.vans.van2.bikes}대)`);
+
+        const dayNotes = dayObj.stops.filter(s => state.stopNotes[s.id] && state.stopNotes[s.id].text);
+        if (dayNotes.length) {
+          lines.push(`\n📌 [총괄 현장 공지]`);
+          dayNotes.forEach(s => {
+            lines.push(`• ${s.nameKr}: ${state.stopNotes[s.id].text} (${state.stopNotes[s.id].updatedAt})`);
+          });
+        }
+
+        const openInc = state.incidents.filter(i => i.day === dayObj.id && !i.resolved);
+        if (openInc.length) {
+          lines.push(`\n🚨 [진행 중 돌발 상황]`);
+          const cats = t("incCategories");
+          openInc.forEach(inc => {
+            const cat = (cats.find(c => c.id === inc.cat) || cats[0]).label;
+            lines.push(`• [${inc.time}] ${cat}${inc.note ? ": " + inc.note : ""}`);
+          });
+        }
+      }
+
+      copyTextToClipboard(lines.join("\n"), t("lineReportCopied"));
+    }
+
+    // Vehicle Actions (Admin Only)
     function setVanStatus(vanKey, idx) {
+      if (!isAdmin) return;
       state.vans[vanKey].statusIdx = idx;
       saveState();
       renderAll();
     }
 
     function setVanTarget(vanKey, stopId) {
+      if (!isAdmin) return;
       state.vans[vanKey].targetStopId = stopId;
       saveState();
       renderAll();
     }
 
     function adjustVanCount(field, delta) {
+      if (!isAdmin) return;
       const next = Math.max(0, Math.min(20, state.vans.van2[field] + delta));
       state.vans.van2[field] = next;
       saveState();
       renderAll();
     }
 
-    // Incident Modal Actions
+    // Incident Modal Actions (Admin Only)
     function openIncidentModal() {
+      if (!isAdmin) return;
       document.getElementById("inc-modal-title").textContent = t("incModalTitle");
       document.getElementById("inc-lbl-cat").textContent = t("incLblCat");
       document.getElementById("inc-lbl-note").textContent = t("incLblNote");
@@ -1258,6 +1645,7 @@
     }
 
     function toggleIncidentResolved(id) {
+      if (!isAdmin) return;
       const item = state.incidents.find(i => i.id === id);
       if (item) {
         item.resolved = !item.resolved;
@@ -1266,40 +1654,286 @@
       }
     }
 
-    // Contacts Modal
-    function openContactModal() {
-      document.getElementById("cnt-modal-title").textContent = t("cntModalTitle");
-      document.getElementById("cnt-btn-save").textContent = t("cntSave");
-      document.getElementById("cnt-edit-fields").innerHTML = state.contacts.map((c, idx) => `
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-700 w-32 shrink-0">${state.lang === "zh" ? c.nameZh : c.nameKr}</span>
-          <input id="cnt-input-${idx}" type="tel" value="${escapeHtml(c.phone)}" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
-        </div>
-      `).join("");
-      document.getElementById("modal-contacts").classList.remove("hidden");
-    }
+    // =========================================================================
+    // CENTRALIZED SETTINGS CENTER (4 Tabs: Days / Stops / Contacts / Security)
+    // =========================================================================
+    function openSettingsModal(tab = "days") {
+      if (!isAdmin) return;
+      activeSettingsTab = tab;
+      settingsStopDayId = state.activeDay;
+      confirmResetFlag = null;
 
-    function saveContacts() {
-      state.contacts.forEach((c, idx) => {
-        const el = document.getElementById(`cnt-input-${idx}`);
-        if (el && el.value.trim()) c.phone = el.value.trim();
-      });
-      saveState();
-      closeModal("modal-contacts");
-      renderContacts();
-    }
+      document.getElementById("set-modal-title").textContent = state.lang === "zh" ? "⚙️ 總控設定中心" : "⚙️ 총괄 설정 센터";
+      document.getElementById("set-modal-sub").textContent = t("setModalSub");
+      document.getElementById("stab-days").textContent = t("stabDays");
+      document.getElementById("stab-stops").textContent = t("stabStops");
+      document.getElementById("stab-contacts").textContent = t("stabContacts");
+      document.getElementById("stab-security").textContent = t("stabSecurity");
 
-    // Settings Modal
-    function openSettingsModal() {
-      document.getElementById("set-modal-title").textContent = t("setModalTitle");
-      document.getElementById("set-desc").textContent = t("setDesc");
-      document.getElementById("set-btn-reset-day").textContent = t("setResetDay");
-      document.getElementById("set-btn-reset-all").textContent = t("setResetAll");
+      renderSettingsTab();
       document.getElementById("modal-settings").classList.remove("hidden");
     }
 
+    function switchSettingsTab(tab) {
+      activeSettingsTab = tab;
+      confirmResetFlag = null;
+      renderSettingsTab();
+    }
+
+    function renderSettingsTab() {
+      ["days", "stops", "contacts", "security"].forEach(k => {
+        const el = document.getElementById(`stab-${k}`);
+        if (k === activeSettingsTab) {
+          el.className = "tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-extrabold border-b-2 border-blue-600 text-blue-700 bg-white shrink-0";
+        } else {
+          el.className = "tap-btn px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0";
+        }
+      });
+
+      const body = document.getElementById("settings-body");
+      const isZh = state.lang === "zh";
+
+      if (activeSettingsTab === "days") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            ${state.routeData.map((d, idx) => `
+              <div class="rounded-2xl p-3.5 border border-slate-200 bg-slate-50/70 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold">${d.dayLabel} (${isZh ? d.dateZh : d.dateKr})</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-500">${isZh ? "總里程" : "거리"}</span>
+                    <input id="sd-dist-${idx}" type="text" value="${escapeHtml(d.distance)}" class="w-24 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "領騎員（中文）" : "선두 리드 (중문)"}</label>
+                    <input id="sd-leadZh-${idx}" type="text" value="${escapeHtml(d.leadZh)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "領騎員（韓文）" : "선두 리드 (한국어)"}</label>
+                    <input id="sd-leadKr-${idx}" type="text" value="${escapeHtml(d.leadKr)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "早餐資訊（中文）" : "조식 안내 (중문)"}</label>
+                    <input id="sd-bfZh-${idx}" type="text" value="${escapeHtml(d.breakfastZh)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "早餐資訊（韓文）" : "조식 안내 (한국어)"}</label>
+                    <input id="sd-bfKr-${idx}" type="text" value="${escapeHtml(d.breakfastKr)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "路線標題（中文）" : "코스 제목 (중문)"}</label>
+                    <input id="sd-titleZh-${idx}" type="text" value="${escapeHtml(d.titleZh)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+            <button onclick="saveDaysSettings()" class="tap-btn w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">
+              ${isZh ? "儲存 5 天行程與領騎設定" : "5일 일정 및 리더 설정 저장"}
+            </button>
+          </div>
+        `;
+      } else if (activeSettingsTab === "stops") {
+        const dayObj = getActiveDayObj(settingsStopDayId);
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${state.routeData.map(d => `
+                <button onclick="settingsStopDayId=${d.id}; renderSettingsTab()" class="tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                  d.id === settingsStopDayId ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }">${d.dayLabel}</button>
+              `).join("")}
+            </div>
+            <div class="space-y-2.5">
+              ${dayObj.stops.map((s, idx) => `
+                <div class="rounded-2xl p-3 border border-slate-200 bg-slate-50/70 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-800">${idx + 1}. ${isZh ? s.nameZh : s.nameKr}</span>
+                    <span class="text-[11px] font-bold text-slate-500">${isZh ? s.typeZh : s.typeKr}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "原訂時間" : "예정 시간"}</label>
+                      <input id="ss-time-${idx}" type="time" value="${s.planned}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "停留分鐘" : "휴식(분)"}</label>
+                      <input id="ss-stay-${idx}" type="number" min="0" max="180" value="${s.stay}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-0.5">${isZh ? "固定路線／補給說明（中文）" : "고정 코스/보급 안내 (중문)"}</label>
+                    <textarea id="ss-noteZh-${idx}" rows="2" class="w-full rounded-xl border border-slate-300 bg-white p-2 text-xs">${escapeHtml(s.noteZh)}</textarea>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <button onclick="saveStopsSettings()" class="tap-btn w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">
+              ${isZh ? `儲存 ${dayObj.dayLabel} 站點時程與說明` : `${dayObj.dayLabel} 지점 설정 저장`}
+            </button>
+          </div>
+        `;
+      } else if (activeSettingsTab === "contacts") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="space-y-2">
+              ${state.contacts.map((c, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+                  <input id="cnt-nameZh-${idx}" type="text" value="${escapeHtml(c.nameZh)}" placeholder="中文稱謂" class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+                  <input id="cnt-nameKr-${idx}" type="text" value="${escapeHtml(c.nameKr)}" placeholder="한국어" class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs" />
+                  <input id="cnt-phone-${idx}" type="tel" value="${escapeHtml(c.phone)}" placeholder="電話" class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+                </div>
+              `).join("")}
+            </div>
+            <div class="flex gap-2">
+              <button onclick="addNewContactRow()" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold">
+                ＋ ${isZh ? "新增聯絡人" : "연락처 추가"}
+              </button>
+              <button onclick="saveContactsSettings()" class="tap-btn flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow">
+                ${t("cntSave")}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeSettingsTab === "security") {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- PIN Change -->
+            <div class="rounded-2xl p-3.5 border border-slate-200 bg-slate-50/70 space-y-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">🔐 ${isZh ? "變更總控解鎖密碼（目前：" + escapeHtml(state.adminPin) + "）" : "총괄 비밀번호 변경 (현재: " + escapeHtml(state.adminPin) + ")"}</h4>
+              <div class="flex gap-2">
+                <input id="new-pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="${isZh ? "輸入新 4-6 位數密碼" : "새 4~6자리 숫자 입력"}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold" />
+                <button onclick="updateAdminPin()" class="tap-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold">${isZh ? "更新密碼" : "변경"}</button>
+              </div>
+            </div>
+
+            <!-- JSON Export / Import for Multi-Device Sync -->
+            <div class="rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/50 space-y-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-emerald-900">💾 ${isZh ? "設定與進度檔匯出／匯入（跨裝置同步用）" : "설정 및 진행 백업 내보내기 / 불러오기"}</h4>
+              <p class="text-xs text-emerald-800/80 leading-relaxed">
+                ${isZh ? "總控在筆電編輯完領騎、站點註記與聯絡簿後，可匯出 JSON 檔傳給其他工作人員匯入，立即同步最新設定。" : "PC에서 수정한 리더, 현장 메모, 연락망을 JSON 파일로 내보내 다른 기기에서 불러올 수 있습니다."}
+              </p>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="exportConfigJSON()" class="tap-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">⬇️ ${isZh ? "匯出設定檔 (.json)" : "JSON 내보내기"}</button>
+                <button onclick="document.getElementById('json-import-input').click()" class="tap-btn py-2.5 rounded-xl bg-white border border-emerald-400 text-emerald-800 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold">⬆️ ${isZh ? "匯入設定檔 (.json)" : "JSON 불러오기"}</button>
+              </div>
+            </div>
+
+            <!-- Drill Reset Controls (Two-Tap Confirmation, no alert/confirm) -->
+            <div class="rounded-2xl p-3.5 border border-rose-200 bg-rose-50/40 space-y-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-rose-900">🔄 ${isZh ? "演練資料重置" : "리허설 데이터 초기화"}</h4>
+              <div class="space-y-2">
+                <button onclick="resetCurrentDay()" class="tap-btn w-full py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-extrabold">${t("setResetDay")}</button>
+                <button id="btn-reset-all" onclick="resetAllDataTwoTap()" class="tap-btn w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs sm:text-sm font-extrabold">${t("setResetAll")}</button>
+                <button id="btn-factory-reset" onclick="factoryResetTwoTap()" class="tap-btn w-full py-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-xs font-bold">${isZh ? "還原原廠預設值（含路線、註記與密碼 2027）" : "공장 초기화 (모든 설정 및 비밀번호 2027 복원)"}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function saveDaysSettings() {
+      state.routeData.forEach((d, idx) => {
+        d.distance = document.getElementById(`sd-dist-${idx}`).value.trim() || d.distance;
+        d.leadZh = document.getElementById(`sd-leadZh-${idx}`).value.trim() || d.leadZh;
+        d.leadKr = document.getElementById(`sd-leadKr-${idx}`).value.trim() || d.leadKr;
+        d.breakfastZh = document.getElementById(`sd-bfZh-${idx}`).value.trim();
+        d.breakfastKr = document.getElementById(`sd-bfKr-${idx}`).value.trim();
+        d.titleZh = document.getElementById(`sd-titleZh-${idx}`).value.trim() || d.titleZh;
+      });
+      saveState();
+      renderAll();
+      showToast(t("saveSuccess"));
+    }
+
+    function saveStopsSettings() {
+      const dayObj = getActiveDayObj(settingsStopDayId);
+      dayObj.stops.forEach((s, idx) => {
+        const timeVal = document.getElementById(`ss-time-${idx}`).value;
+        const stayVal = parseInt(document.getElementById(`ss-stay-${idx}`).value, 10);
+        const noteZhVal = document.getElementById(`ss-noteZh-${idx}`).value.trim();
+        if (timeVal) s.planned = timeVal;
+        if (!isNaN(stayVal) && stayVal >= 0) s.stay = stayVal;
+        s.noteZh = noteZhVal;
+      });
+      saveState();
+      renderAll();
+      showToast(t("saveSuccess"));
+    }
+
+    function addNewContactRow() {
+      state.contacts.push({ id: "c-" + Date.now(), nameZh: "新聯絡人", nameKr: "새 연락처", phone: "", urgent: false });
+      renderSettingsTab();
+    }
+
+    function saveContactsSettings() {
+      state.contacts = state.contacts.map((c, idx) => {
+        const nZh = document.getElementById(`cnt-nameZh-${idx}`);
+        const nKr = document.getElementById(`cnt-nameKr-${idx}`);
+        const ph = document.getElementById(`cnt-phone-${idx}`);
+        return {
+          ...c,
+          nameZh: nZh ? nZh.value.trim() : c.nameZh,
+          nameKr: nKr ? nKr.value.trim() : c.nameKr,
+          phone: ph ? ph.value.trim() : c.phone
+        };
+      }).filter(c => c.nameZh || c.phone);
+      saveState();
+      renderContacts();
+      showToast(t("saveSuccess"));
+    }
+
+    function updateAdminPin() {
+      const val = document.getElementById("new-pin-input").value.trim();
+      if (val.length >= 4 && /^\d+$/.test(val)) {
+        state.adminPin = val;
+        saveState();
+        renderSettingsTab();
+        showToast(t("savedPin"));
+      } else {
+        showToast(state.lang === "zh" ? "請輸入 4–6 位純數字密碼" : "4~6자리 숫자를 입력하세요");
+      }
+    }
+
+    function exportConfigJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `PEACE_ROAD_2027_Backup_${getCurrentHHMM().replace(":", "")}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t("exportSuccess"));
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.routeData || !Array.isArray(imported.routeData)) throw new Error("Invalid format");
+          state = { ...state, ...imported };
+          saveState();
+          renderAll();
+          renderSettingsTab();
+          showToast(t("importSuccess"));
+        } catch (err) {
+          console.error(err);
+          showToast(t("importError"));
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
     function resetCurrentDay() {
-      const dayObj = ROUTE_DATA.find(d => d.id === state.activeDay);
+      const dayObj = getActiveDayObj();
       dayObj.stops.forEach(s => delete state.checkIns[s.id]);
       saveState();
       closeModal("modal-settings");
@@ -1307,15 +1941,54 @@
       showToast("✓ Day " + state.activeDay + " Reset");
     }
 
-    function resetAllData() {
+    function resetAllDataTwoTap() {
+      const btn = document.getElementById("btn-reset-all");
+      if (confirmResetFlag !== "all") {
+        confirmResetFlag = "all";
+        btn.textContent = state.lang === "zh" ? "⚠️ 再次點擊確認清空 5 天打卡與狀況" : "⚠️ 한 번 더 클릭하여 전체 초기화 확인";
+        btn.className = "tap-btn w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold";
+        return;
+      }
       state.checkIns = {};
       state.incidents = [];
       state.vans.van2.riders = 0;
       state.vans.van2.bikes = 0;
+      confirmResetFlag = null;
       saveState();
       closeModal("modal-settings");
       renderAll();
       showToast("✓ All Data Reset");
+    }
+
+    function factoryResetTwoTap() {
+      const btn = document.getElementById("btn-factory-reset");
+      if (confirmResetFlag !== "factory") {
+        confirmResetFlag = "factory";
+        btn.textContent = state.lang === "zh" ? "⚠️ 再次點擊確認還原全部原廠預設值" : "⚠️ 한 번 더 클릭하여 공장 초기화 확인";
+        btn.className = "tap-btn w-full py-2.5 rounded-xl bg-rose-700 text-white text-xs font-extrabold";
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        lang: state.lang,
+        activeDay: 1,
+        mobileTab: "timeline",
+        adminPin: "2027",
+        routeData: JSON.parse(JSON.stringify(DEFAULT_ROUTE_DATA)),
+        stopNotes: {},
+        checkIns: {},
+        vans: {
+          van1: { statusIdx: 0, targetStopId: "d1-2" },
+          van2: { statusIdx: 0, targetStopId: "d1-2", riders: 0, bikes: 0 }
+        },
+        incidents: [],
+        contacts: JSON.parse(JSON.stringify(DEFAULT_CONTACTS))
+      };
+      confirmResetFlag = null;
+      saveState();
+      closeModal("modal-settings");
+      renderAll();
+      showToast("✓ Factory Reset Complete");
     }
 
     function closeModal(id) {
@@ -1323,15 +1996,19 @@
     }
 
     function copyPhone(phone) {
+      copyTextToClipboard(phone, `${t("copyDone")}：${phone}`);
+    }
+
+    function copyTextToClipboard(text, toastMsg) {
       const ta = document.createElement("textarea");
-      ta.value = phone;
+      ta.value = text;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(`${t("copyDone")}：${phone}`);
+        showToast(toastMsg);
       } catch (e) {
         console.error("Copy failed", e);
       }
